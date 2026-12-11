@@ -1,0 +1,17 @@
+services:
+  waha:
+    image: devlikeapro/waha:latest
+    container_name: aero-waha
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - WAHA_API_KEY=${WAHA_API_KEY:-aero_waha_secret}
+      - WHATSAPP_DEFAULT_ENGINE=GOWS
+      - WHATSAPP_RESTART_ALL_SESSIONS=true
+      - WAHA_PRINT_QR=false
+    volumes:
+      - waha_sessions:/app/.sessions
+
+volumes:
+  waha_sessions:

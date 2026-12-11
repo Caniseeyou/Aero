@@ -1,0 +1,1 @@
+<img src="{{ asset('images/Aero.svg') }}" {{ $attributes }} alt="Aero Logo">

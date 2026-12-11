@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    [type='checkbox']:focus,
+    [type='checkbox']:focus-visible {
+        outline: none;
+        --tw-ring-offset-width: 0px;
+        --tw-ring-offset-color: transparent;
+        --tw-ring-color: transparent;
+        --tw-ring-offset-shadow: 0 0 #0000;
+        --tw-ring-shadow: 0 0 #0000;
+        box-shadow: none;
+    }
+}
