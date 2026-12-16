@@ -2,17 +2,14 @@
     <form method="POST" action="{{ route('password.store') }}" novalidate>
         @csrf
 
-        <!-- Token Reset Kata Sandi -->
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-        <!-- Alamat Email -->
         <div>
             <x-input-label for="email" :value="__('Alamat Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" placeholder="contoh@email.com" />
+            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" placeholder="nama@email.com" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
-        <!-- Kata Sandi Baru -->
         <div class="mt-4" x-data="{ showPass: false }">
             <x-input-label for="password" :value="__('Kata Sandi Baru')" />
 
@@ -39,7 +36,6 @@
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <!-- Konfirmasi Kata Sandi -->
         <div class="mt-4" x-data="{ showConfirmPass: false }">
             <x-input-label for="password_confirmation" :value="__('Konfirmasi Kata Sandi')" />
 

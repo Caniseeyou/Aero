@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 
@@ -73,6 +74,10 @@ class UserManagementController extends Controller
     public function store(Request $request)
     {
         $actor = $request->user();
+
+        if ($request->has('email')) {
+            $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
+        }
 
         $allowedRoles = $actor->isDev()
             ? [User::ROLE_USER, User::ROLE_ADMIN]

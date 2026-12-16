@@ -5,7 +5,7 @@
         </h2>
 
         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            {{ __('Setelah akun Anda dihapus, seluruh data dan sumber dayanya akan terhapus secara permanen. Sebelum menghapus akun, silakan simpan data atau informasi yang masih Anda perlukan.') }}
+            {{ __('Jika akun dihapus, seluruh data termasuk perangkat, kontak, grup, dan riwayat broadcast akan ikut dihapus permanen.') }}
         </p>
     </header>
 
@@ -23,7 +23,7 @@
             </h2>
 
             <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                {{ __('Setelah akun Anda dihapus, seluruh data dan sumber dayanya akan terhapus secara permanen. Masukkan kata sandi Anda untuk mengonfirmasi penghapusan akun.') }}
+                {{ __('Seluruh data Anda akan dihapus permanen. Masukkan kata sandi untuk mengonfirmasi penghapusan akun.') }}
             </p>
 
             <div class="mt-6" x-data="{ showPassword: false }">
@@ -36,7 +36,7 @@
                         x-bind:type="showPassword ? 'text' : 'password'"
                         class="block w-full border-0 shadow-none focus:ring-0 rounded-md"
                         style="padding-right: 2.75rem;"
-                        placeholder="{{ __('Password') }}" />
+                        placeholder="{{ __('Kata Sandi') }}" />
 
                     <button type="button" @click="showPassword = !showPassword"
                         class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-emerald-600 focus:outline-none">

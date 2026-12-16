@@ -65,7 +65,6 @@ class UserIntegrityTest extends TestCase
             'total_recipients' => 1,
         ]);
 
-        // Bob tidak melihat data Alice di Dashboard, Header, Devices, Contacts, maupun Broadcasts
         $this->actingAs($bob)->get('/dashboard')
             ->assertOk()
             ->assertSee('WhatsApp Terputus')
@@ -76,7 +75,6 @@ class UserIntegrityTest extends TestCase
         $this->actingAs($bob)->get('/contacts')->assertOk()->assertDontSee('Pelanggan Alice')->assertDontSee('VIP');
         $this->actingAs($bob)->get('/broadcasts')->assertOk()->assertDontSee('Promo Rahasia Alice');
 
-        // Bob diblokir (403) saat mencoba mengakses/mengubah resource milik Alice (Anti-IDOR)
         $this->actingAs($bob)->put("/devices/{$aliceDevice->id}", ['name' => 'Hack'])->assertForbidden();
         $this->actingAs($bob)->getJson("/devices/{$aliceDevice->id}/live-status")->assertForbidden();
         $this->actingAs($bob)->delete("/devices/{$aliceDevice->id}")->assertForbidden();
@@ -86,7 +84,6 @@ class UserIntegrityTest extends TestCase
         $this->actingAs($bob)->post("/broadcasts/{$aliceBroadcast->id}/send")->assertForbidden();
         $this->actingAs($bob)->delete("/broadcasts/{$aliceBroadcast->id}")->assertForbidden();
 
-        // Bob tidak bisa memakai device / grup / kontak Alice saat membuat broadcast
         $this->actingAs($bob)->from('/broadcasts/create')->post('/broadcasts', [
             'name' => 'IDOR Broadcast',
             'device_id' => $aliceDevice->id,
@@ -94,7 +91,6 @@ class UserIntegrityTest extends TestCase
             'message' => 'Test',
         ])->assertSessionHasErrors(['device_id', 'contact_ids.0']);
 
-        // Bob boleh punya grup dan perangkat bernama sama serta kontak dengan nomor telepon sama
         $this->actingAs($bob)->post('/groups', ['name' => 'VIP'])->assertRedirect(route('contacts.index'));
         $this->actingAs($bob)->post('/contacts', ['name' => 'Pelanggan Bob', 'phone_number' => '081200001111'])->assertRedirect(route('contacts.index'));
 
@@ -104,7 +100,6 @@ class UserIntegrityTest extends TestCase
             '*/api/*/auth/qr*' => Http::response('qr', 200, ['Content-Type' => 'image/png']),
         ]);
 
-        // Bob boleh menamai perangkatnya 'CS Utama', TAPI nomor WhatsApp perangkat tetap unik global (6281111111111 ditolak)
         $this->actingAs($bob)->from('/devices')->post('/devices', [
             'name' => 'CS Utama',
             'phone_number' => '081111111111',
@@ -115,7 +110,6 @@ class UserIntegrityTest extends TestCase
             'phone_number' => '085555555555',
         ])->assertRedirect(route('devices.index'));
 
-        // Hapus Semua Grup oleh Bob TIDAK menghapus grup milik Alice
         $this->actingAs($bob)->delete('/groups/all')->assertRedirect(route('contacts.index'));
         $this->assertDatabaseHas('groups', ['id' => $aliceGroup->id, 'user_id' => $alice->id]);
     }
@@ -127,7 +121,6 @@ class UserIntegrityTest extends TestCase
         $otherAdmin = User::factory()->admin()->create(['name' => 'Admin Lain']);
         $member = User::factory()->create(['name' => 'Member Biasa']);
 
-        // 1. User biasa ditolak (403) dari seluruh route Kelola User & tidak melihat menu Kelola User
         $this->actingAs($member)->get('/dashboard')->assertOk()->assertDontSee('Kelola User');
         $this->actingAs($member)->get('/users')->assertForbidden();
         $this->actingAs($member)->post('/users', [
@@ -137,12 +130,14 @@ class UserIntegrityTest extends TestCase
             'password_confirmation' => 'password123',
         ])->assertForbidden();
 
-        // 2. Admin bisa mengelola user biasa, TAPI tidak bisa ubah role, tidak melihat akun/role dev, dan tidak bisa sentuh admin/dev
         $this->actingAs($admin)->get('/users')
             ->assertOk()
             ->assertSee('Kelola User')
             ->assertDontSee($dev->email)
-            ->assertDontSee('value="dev"', false);
+            ->assertDontSee('value="dev"', false)
+            ->assertDontSee('Promosikan Akun')
+            ->assertDontSee('showPromoteModal = true', false)
+            ->assertDontSee("/users/{$member->id}/role", false);
         $this->actingAs($admin)->get('/users?role=dev')
             ->assertOk()
             ->assertDontSee($dev->email);
@@ -155,7 +150,6 @@ class UserIntegrityTest extends TestCase
             'role' => 'user',
         ])->assertRedirect(route('users.index'));
 
-        // Admin mencoba buat akun role admin -> 403
         $this->actingAs($admin)->post('/users', [
             'name' => 'Admin Ilegal',
             'email' => 'adminilegal@example.com',
@@ -164,19 +158,15 @@ class UserIntegrityTest extends TestCase
             'role' => 'admin',
         ])->assertForbidden();
 
-        // Admin mencoba ubah role -> 403
         $this->actingAs($admin)->patch("/users/{$member->id}/role", ['role' => 'admin'])->assertForbidden();
 
-        // Admin mencoba nonaktifkan / hapus admin lain atau dev -> 403
         $this->actingAs($admin)->patch("/users/{$otherAdmin->id}/toggle-status")->assertForbidden();
         $this->actingAs($admin)->delete("/users/{$dev->id}")->assertForbidden();
 
-        // Admin menonaktifkan member biasa -> berhasil
         $this->actingAs($admin)->patch("/users/{$member->id}/toggle-status")
             ->assertRedirect(route('users.index'));
         $this->assertFalse($member->fresh()->is_active);
 
-        // Akun nonaktif tidak bisa login dan jika sedang login otomatis dikeluarkan middleware active
         auth()->logout();
         $this->post('/login', [
             'email' => $member->email,
@@ -186,13 +176,15 @@ class UserIntegrityTest extends TestCase
         $this->actingAs($member->fresh())->get('/dashboard')->assertRedirect(route('login'));
         $this->assertGuest();
 
-        // 3. Developer (Maha Admin) bisa mengangkat user -> admin, mengelola admin lain, dan melihat statistik global
-        // Akun dan filter role Developer disembunyikan dari Kelola User bagi siapa saja
         $this->actingAs($dev)->get('/users')
             ->assertOk()
             ->assertSee('Perangkat Global')
             ->assertSee($admin->email)
-            ->assertViewHas('users', fn ($users) => !$users->contains('id', $dev->id))
+            ->assertSee('Promote')
+            ->assertSee('Promosikan Akun')
+            ->assertSee("users\\/{$member->id}\\/role", false)
+            ->assertDontSee("action=\"" . route('users.updateRole', $member) . "\"", false)
+            ->assertViewHas('users', fn($users) => !$users->contains('id', $dev->id))
             ->assertDontSee('Terlindungi')
             ->assertDontSee('value="dev"', false);
 
@@ -200,7 +192,6 @@ class UserIntegrityTest extends TestCase
             ->assertRedirect(route('users.index'));
         $this->assertSame(User::ROLE_ADMIN, $member->fresh()->role);
 
-        // Developer terakhir tidak bisa diturunkan rolenya atau dihapus dari Kelola User maupun Profile
         $this->actingAs($dev)->from('/users')->patch("/users/{$dev->id}/role", ['role' => 'user'])
             ->assertSessionHasErrors('role');
         $this->actingAs($dev)->from('/users')->delete("/users/{$dev->id}")
@@ -209,7 +200,6 @@ class UserIntegrityTest extends TestCase
             ->assertSessionHasErrorsIn('userDeletion', 'password');
         $this->assertSame(User::ROLE_DEV, $dev->fresh()->role);
 
-        // Developer bisa menghapus akun admin lain
         $this->actingAs($dev)->delete("/users/{$otherAdmin->id}")
             ->assertRedirect(route('users.index'));
         $this->assertDatabaseMissing('users', ['id' => $otherAdmin->id]);
@@ -222,20 +212,17 @@ class UserIntegrityTest extends TestCase
         $otherAdmin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $member = User::factory()->create(['role' => User::ROLE_USER]);
 
-        // User biasa ditolak (403)
         $this->actingAs($member)->patch("/users/{$admin->id}/reset-password", [
             'password' => 'newpass1234',
             'password_confirmation' => 'newpass1234',
         ])->assertForbidden();
 
-        // Admin bisa reset password user biasa
         $this->actingAs($admin)->patch("/users/{$member->id}/reset-password", [
             'password' => 'memberbarupass',
             'password_confirmation' => 'memberbarupass',
         ])->assertRedirect(route('users.index'));
         $this->assertTrue(Hash::check('memberbarupass', $member->fresh()->password));
 
-        // Admin ditolak (403) saat mereset password admin lain atau dev
         $this->actingAs($admin)->patch("/users/{$otherAdmin->id}/reset-password", [
             'password' => 'hackedpass12',
             'password_confirmation' => 'hackedpass12',
@@ -246,23 +233,62 @@ class UserIntegrityTest extends TestCase
             'password_confirmation' => 'hackedpass12',
         ])->assertForbidden();
 
-        // Developer bisa reset password admin lain
         $this->actingAs($dev)->patch("/users/{$otherAdmin->id}/reset-password", [
             'password' => 'adminbarupass',
             'password_confirmation' => 'adminbarupass',
         ])->assertRedirect(route('users.index'));
         $this->assertTrue(Hash::check('adminbarupass', $otherAdmin->fresh()->password));
 
-        // Developer tidak bisa mereset password dev dari Kelola User (diarahkan ke Profil)
         $this->actingAs($dev)->from('/users')->patch("/users/{$dev->id}/reset-password", [
             'password' => 'devbarupass1',
             'password_confirmation' => 'devbarupass1',
         ])->assertSessionHasErrors('password');
 
-        // Validasi konfirmasi password gagal
         $this->actingAs($dev)->from('/users')->patch("/users/{$member->id}/reset-password", [
             'password' => 'sandicocok1',
             'password_confirmation' => 'sandibeda1',
         ])->assertSessionHasErrors('password');
+    }
+
+    public function test_uppercase_emails_are_normalized_to_lowercase_across_registration_admin_create_and_profile(): void
+    {
+        $this->post('/register', [
+            'name' => 'Kapital Register',
+            'email' => 'Kapital.User@Example.COM',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect(route('login'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'kapital.user@example.com',
+        ]);
+
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin)->post('/users', [
+            'name' => 'Kapital Admin Create',
+            'email' => 'Baru.Admin@Example.COM',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect(route('users.index'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'baru.admin@example.com',
+        ]);
+
+        $this->actingAs($admin)->from('/users')->post('/users', [
+            'name' => 'Duplikat Kapital',
+            'email' => 'BARU.ADMIN@EXAMPLE.COM',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('email');
+
+        $member = User::where('email', 'kapital.user@example.com')->firstOrFail();
+        $this->actingAs($member)->patch('/profile', [
+            'name' => 'Kapital Updated',
+            'email' => 'Updated.User@Example.COM',
+        ])->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        $this->assertSame('updated.user@example.com', $member->fresh()->email);
     }
 }

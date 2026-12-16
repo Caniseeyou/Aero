@@ -1,18 +1,15 @@
 <x-guest-layout>
-    <!-- Status Sesi / Notifikasi -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     <form method="POST" action="{{ route('login') }}" novalidate>
         @csrf
 
-        <!-- Alamat Email -->
         <div>
             <x-input-label for="email" :value="__('Alamat Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="contoh@email.com" />
+            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="nama@email.com" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
-        <!-- Kata Sandi -->
         <div class="mt-4" x-data="{ showPassword: false }">
             <x-input-label for="password" :value="__('Kata Sandi')" />
 
@@ -40,7 +37,6 @@
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <!-- Ingat Saya -->
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
                 <input id="remember_me" type="checkbox" class="rounded border-gray-300 dark:border-slate-700 dark:bg-slate-950 text-emerald-600 shadow-sm focus:ring-0 focus:ring-offset-0 focus:outline-none" name="remember">

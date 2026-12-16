@@ -33,12 +33,13 @@
         showAddModal: false,
         showDeleteModal: false,
         showResetPasswordModal: false,
+        showPromoteModal: false,
         deleteData: { action: '', name: '', devices_count: 0, broadcasts_count: 0 },
-        resetData: { action: '', name: '', email: '', password: '', password_confirmation: '' }
+        resetData: { action: '', name: '', email: '', password: '', password_confirmation: '' },
+        promoteData: { action: '', name: '', email: '', role: 'user' }
     }"
-    @keydown.escape.window="showAddModal = false; showDeleteModal = false; showResetPasswordModal = false">
+    @keydown.escape.window="showAddModal = false; showDeleteModal = false; showResetPasswordModal = false; showPromoteModal = false">
 
-    <!-- HEADER ACTION -->
     <div class="flex items-center justify-end">
         <button type="button" @click="showAddModal = true"
             class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition active:scale-[0.98] flex items-center justify-center gap-2 shadow-sm focus:outline-none">
@@ -49,63 +50,53 @@
         </button>
     </div>
 
-    <!-- STATS CARD RINGKASAN -->
     <div class="grid grid-cols-2 {{ $globalStats ? 'lg:grid-cols-4' : 'md:grid-cols-3' }} gap-3 sm:gap-5">
-        <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center justify-between gap-2">
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider truncate">Total Akun</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100 mt-1">{{ $totalUsers }}</h3>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Total Akun</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">{{ $totalUsers }}</h3>
             </div>
-            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-gray-400 dark:text-slate-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center justify-between gap-2">
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider truncate">Akun Aktif</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ $activeUsers }}</h3>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Akun Aktif</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1.5 tabular-nums">{{ $activeUsers }}</h3>
             </div>
-            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-emerald-500/70 dark:text-emerald-500/50 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
         </div>
 
-        <div class="{{ $globalStats ? '' : 'col-span-2 md:col-span-1' }} bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center justify-between gap-2">
+        <div class="{{ $globalStats ? '' : 'col-span-2 md:col-span-1' }} bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider truncate">Akun Nonaktif</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">{{ $inactiveUsers }}</h3>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Akun Nonaktif</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1.5 tabular-nums">{{ $inactiveUsers }}</h3>
             </div>
-            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-rose-500/70 dark:text-rose-500/50 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+            </svg>
         </div>
 
         @if($globalStats)
-        <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center justify-between gap-2">
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider truncate">Perangkat Global</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-purple-600 dark:text-purple-400 mt-1">
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Perangkat Global</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">
                     {{ $globalStats['connected_devices'] }} <span class="text-xs sm:text-sm font-medium text-gray-400">/ {{ $globalStats['total_devices'] }}</span>
                 </h3>
             </div>
-            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-gray-400 dark:text-slate-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
         </div>
         @endif
     </div>
 
-    <!-- FILTER & TABEL USER -->
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4 sm:space-y-5">
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-gray-200/80 dark:border-slate-800 p-4 sm:p-6 space-y-4 sm:space-y-5">
         <form method="GET" action="{{ route('users.index') }}" class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="relative flex-1 max-w-md">
                 <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -142,7 +133,6 @@
             </div>
         </form>
 
-        <!-- TAMPILAN MOBILE -->
         <div class="md:hidden space-y-2.5">
             @forelse($users as $managedUser)
             @php
@@ -167,7 +157,11 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500 dark:text-gray-400">
-                    <span>{{ $managedUser->devices_count }} perangkat · {{ $managedUser->contacts_count }} kontak · {{ $managedUser->broadcasts_count }} campaign</span>
+                    <span>
+                        <span class="{{ $managedUser->devices_count > 0 ? 'font-semibold text-gray-700 dark:text-gray-200' : '' }}">{{ $managedUser->devices_count }}</span> perangkat ·
+                        <span class="{{ $managedUser->contacts_count > 0 ? 'font-semibold text-gray-700 dark:text-gray-200' : '' }}">{{ $managedUser->contacts_count }}</span> kontak ·
+                        <span class="{{ $managedUser->broadcasts_count > 0 ? 'font-semibold text-gray-700 dark:text-gray-200' : '' }}">{{ $managedUser->broadcasts_count }}</span> campaign
+                    </span>
                     @if($managedUser->is_active)
                     <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Aktif</span>
                     @else
@@ -175,21 +169,16 @@
                     @endif
                 </div>
 
-                @if($canManageTarget || (Auth::user()->isDev() && !$managedUser->isDev()))
+                @if($canManageTarget)
                 <div class="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-gray-100 dark:border-slate-800">
                     @if(Auth::user()->isDev() && !$managedUser->isDev())
-                    <form action="{{ route('users.updateRole', $managedUser) }}" method="POST" class="inline-flex m-0">
-                        @csrf
-                        @method('PATCH')
-                        <select name="role" onchange="this.form.submit()"
-                            class="pl-2.5 pr-7 py-1 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-gray-700 dark:text-gray-200 focus:border-emerald-500 focus:ring-emerald-500">
-                            <option value="user" {{ $managedUser->role === 'user' ? 'selected' : '' }}>User</option>
-                            <option value="admin" {{ $managedUser->role === 'admin' ? 'selected' : '' }}>Admin</option>
-                        </select>
-                    </form>
+                    <button type="button"
+                        @click="promoteData = { action: @js(route('users.updateRole', $managedUser)), name: @js($managedUser->name), email: @js($managedUser->email), role: @js($managedUser->role) }; showPromoteModal = true"
+                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
+                        Promote
+                    </button>
                     @endif
 
-                    @if($canManageTarget)
                     <form action="{{ route('users.toggleStatus', $managedUser) }}" method="POST" class="inline-flex m-0">
                         @csrf
                         @method('PATCH')
@@ -201,7 +190,7 @@
 
                     <button type="button"
                         @click="resetData = { action: @js(route('users.resetPassword', $managedUser)), name: @js($managedUser->name), email: @js($managedUser->email), password: '', password_confirmation: '' }; showResetPasswordModal = true"
-                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition active:scale-95 focus:outline-none">
+                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                         Reset Sandi
                     </button>
 
@@ -210,7 +199,6 @@
                         class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition active:scale-95 focus:outline-none">
                         Hapus
                     </button>
-                    @endif
                 </div>
                 @endif
             </div>
@@ -219,7 +207,6 @@
             @endforelse
         </div>
 
-        <!-- TABEL DESKTOP -->
         <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-sm text-gray-600 dark:text-gray-300">
                 <thead class="bg-gray-50 dark:bg-slate-950 text-gray-700 dark:text-gray-300 uppercase font-semibold text-xs border-b border-gray-100 dark:border-slate-800">
@@ -256,24 +243,14 @@
                             </div>
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                            @if(Auth::user()->isDev() && !$managedUser->isDev())
-                            <form action="{{ route('users.updateRole', $managedUser) }}" method="POST" class="inline-flex m-0">
-                                @csrf
-                                @method('PATCH')
-                                <select name="role" onchange="this.form.submit()"
-                                    class="pl-3 pr-8 py-1 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-gray-700 dark:text-gray-200 focus:border-emerald-500 focus:ring-emerald-500">
-                                    <option value="user" {{ $managedUser->role === 'user' ? 'selected' : '' }}>User</option>
-                                    <option value="admin" {{ $managedUser->role === 'admin' ? 'selected' : '' }}>Admin</option>
-                                </select>
-                            </form>
-                            @else
                             <span class="text-xs font-semibold px-2.5 py-1 rounded-full border {{ $managedUser->isDev() ? 'bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800' : ($managedUser->isAdmin() ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800' : 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-700') }}">
                                 {{ $managedUser->roleLabel() }}
                             </span>
-                            @endif
                         </td>
-                        <td class="py-3.5 px-4 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                            {{ $managedUser->devices_count }} perangkat · {{ $managedUser->contacts_count }} kontak · {{ $managedUser->broadcasts_count }} campaign
+                        <td class="py-3.5 px-4 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap tabular-nums">
+                            <span class="{{ $managedUser->devices_count > 0 ? 'font-semibold text-gray-700 dark:text-gray-200' : '' }}">{{ $managedUser->devices_count }}</span> perangkat ·
+                            <span class="{{ $managedUser->contacts_count > 0 ? 'font-semibold text-gray-700 dark:text-gray-200' : '' }}">{{ $managedUser->contacts_count }}</span> kontak ·
+                            <span class="{{ $managedUser->broadcasts_count > 0 ? 'font-semibold text-gray-700 dark:text-gray-200' : '' }}">{{ $managedUser->broadcasts_count }}</span> campaign
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             @if($managedUser->is_active)
@@ -289,6 +266,14 @@
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <div class="flex items-center justify-center gap-1.5">
                                 @if($canManageTarget)
+                                @if(Auth::user()->isDev() && !$managedUser->isDev())
+                                <button type="button"
+                                    @click="promoteData = { action: @js(route('users.updateRole', $managedUser)), name: @js($managedUser->name), email: @js($managedUser->email), role: @js($managedUser->role) }; showPromoteModal = true"
+                                    class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
+                                    Promote
+                                </button>
+                                @endif
+
                                 <form action="{{ route('users.toggleStatus', $managedUser) }}" method="POST" class="inline-flex m-0">
                                     @csrf
                                     @method('PATCH')
@@ -300,7 +285,7 @@
 
                                 <button type="button"
                                     @click="resetData = { action: @js(route('users.resetPassword', $managedUser)), name: @js($managedUser->name), email: @js($managedUser->email), password: '', password_confirmation: '' }; showResetPasswordModal = true"
-                                    class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition active:scale-95 focus:outline-none">
+                                    class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                                     Reset Sandi
                                 </button>
 
@@ -325,7 +310,6 @@
         </div>
     </div>
 
-    <!-- MODAL TAMBAH AKUN -->
     <div x-show="showAddModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"
@@ -363,7 +347,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Alamat Email</label>
-                    <input type="email" name="email" required placeholder="Galih@example.com"
+                    <input type="email" name="email" required placeholder="galih@email.com"
                         class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
                 </div>
                 @if(Auth::user()->isDev())
@@ -424,7 +408,6 @@
         </div>
     </div>
 
-    <!-- MODAL KONFIRMASI HAPUS USER (KHAS AERO) -->
     <div x-show="showDeleteModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"
@@ -482,7 +465,6 @@
         </div>
     </div>
 
-    <!-- MODAL RESET KATA SANDI USER (KHAS AERO) -->
     <div x-show="showResetPasswordModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"
@@ -568,5 +550,81 @@
             </form>
         </div>
     </div>
+
+    @if(Auth::user()->isDev())
+    <div x-show="showPromoteModal"
+        x-transition:enter="ease-out duration-300"
+        x-transition:leave="ease-in duration-200"
+        style="display: none;"
+        class="fixed inset-0 !mt-0 overflow-y-auto z-50 flex items-center justify-center p-4">
+        <div x-show="showPromoteModal"
+            @click="showPromoteModal = false"
+            x-transition:enter="ease-out duration-300"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="ease-in duration-200"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 transform transition-all">
+            <div class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
+        </div>
+
+        <div x-show="showPromoteModal"
+            x-transition:enter="ease-out duration-300"
+            x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+            x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave="ease-in duration-200"
+            x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+            class="relative z-10 my-auto bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4 transform transition-all">
+            <div>
+                <h4 class="text-base font-bold text-gray-800 dark:text-gray-100">Promosikan Akun</h4>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    Ingin dipromosikan menjadi apa akun <span class="font-semibold text-gray-800 dark:text-gray-200" x-text="promoteData.name"></span>
+                    (<span x-text="promoteData.email"></span>)?
+                </p>
+            </div>
+
+            <form :action="promoteData.action" method="POST"
+                x-data="{ submitting: false }" @submit="setTimeout(() => submitting = true, 0)"
+                class="space-y-4">
+                @csrf
+                @method('PATCH')
+                <div class="space-y-2.5">
+                    <label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition"
+                        :class="promoteData.role === 'user' ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/50'">
+                        <input type="radio" name="role" value="user" x-model="promoteData.role"
+                            class="mt-0.5 text-emerald-600 border-gray-300 dark:border-slate-700 focus:ring-0 focus:ring-offset-0">
+                        <div>
+                            <span class="block text-xs font-bold text-gray-800 dark:text-gray-100">User</span>
+                            <span class="block text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">Akses standar untuk mengelola perangkat, kontak, dan broadcast milik sendiri.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition"
+                        :class="promoteData.role === 'admin' ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/50'">
+                        <input type="radio" name="role" value="admin" x-model="promoteData.role"
+                            class="mt-0.5 text-emerald-600 border-gray-300 dark:border-slate-700 focus:ring-0 focus:ring-offset-0">
+                        <div>
+                            <span class="block text-xs font-bold text-gray-800 dark:text-gray-100">Admin</span>
+                            <span class="block text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">Dapat mengakses Kelola User untuk mengelola akun User biasa.</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="showPromoteModal = false"
+                        class="px-4 py-2 rounded-xl border border-gray-200 dark:border-slate-700 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800 transition active:scale-95 focus:outline-none">
+                        Batal
+                    </button>
+                    <button type="submit" :disabled="submitting"
+                        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold transition active:scale-95 focus:outline-none">
+                        <span x-text="submitting ? 'Menyimpan...' : 'Simpan Role'"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @endif
 </div>
 @endsection
