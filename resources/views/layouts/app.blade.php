@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="author" content="ell">
-    <meta name="copyright" content="Copyright (c) 2026 ell">
+    <meta name="copyright" content="ell">
     <title>@yield('title', 'Aero')</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])

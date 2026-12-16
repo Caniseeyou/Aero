@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="author" content="ell">
-        <meta name="copyright" content="Copyright (c) 2026 ell">
+        <meta name="copyright" content="ell">
         <meta name="theme-color" content="#059669">
 
         <title>{{ config('app.name', 'Aero') }}</title>
