@@ -1,7 +1,7 @@
 {
   "name": "Aero",
   "short_name": "Aero",
-  "description": "Sistem Broadcast WhatsApp Cepat & Handal",
+  "description": "Sistem Broadcast WhatsApp",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
