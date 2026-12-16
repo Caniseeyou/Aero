@@ -237,7 +237,6 @@
         </main>
 
         <footer class="px-4 sm:px-6 lg:px-8 py-3 border-t border-gray-200/70 dark:border-slate-800/80 text-xs text-gray-400 dark:text-slate-500 flex flex-wrap items-center justify-between gap-2">
-            <span>&copy; {{ date('Y') }} Aero</span>
             <span>by ell</span>
         </footer>
     </div>
