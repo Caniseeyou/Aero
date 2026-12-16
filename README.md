@@ -40,4 +40,4 @@ php artisan test
 
 ## Hak Cipta
 
-Copyright (c) 2026 ell (`ifisayy@gmail.com`). Seluruh hak cipta dilindungi undang-undang.
+ell (`ifisayy@gmail.com`). I dont know
