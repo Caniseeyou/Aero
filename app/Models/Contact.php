@@ -12,6 +12,8 @@ class Contact extends Model
         'group_id',
         'name',
         'phone_number',
+        'institution',
+        'gender',
         'is_valid_wa',
         'notes',
     ];

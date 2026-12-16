@@ -440,4 +440,15 @@ class BroadcastTest extends TestCase
             ->assertJson(['ok' => false]);
         $this->assertSame('draft', $draftEmpty->fresh()->status);
     }
+
+    public function test_broadcast_create_page_provides_clickable_nama_variable_insert_button(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get('/broadcasts/create')
+            ->assertOk()
+            ->assertSee("insertVariable('{nama}')", false)
+            ->assertSee('x-ref="messageInput"', false);
+    }
 }

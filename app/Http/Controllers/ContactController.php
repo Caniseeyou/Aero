@@ -28,7 +28,8 @@ class ContactController extends Controller
 
             $query->where(function ($q) use ($search, $phoneVariants) {
                 $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('phone_number', 'like', "%{$search}%");
+                    ->orWhere('phone_number', 'like', "%{$search}%")
+                    ->orWhere('institution', 'like', "%{$search}%");
 
                 foreach ($phoneVariants as $variant) {
                     $q->orWhere('phone_number', 'like', "%{$variant}%");
@@ -41,6 +42,14 @@ class ContactController extends Controller
                 $query->whereNull('group_id');
             } else {
                 $query->where('group_id', $request->group_id);
+            }
+        }
+
+        if ($request->filled('gender')) {
+            if ($request->gender === 'none') {
+                $query->whereNull('gender');
+            } else {
+                $query->where('gender', $request->gender);
             }
         }
 
@@ -66,6 +75,8 @@ class ContactController extends Controller
         $validated = $request->validate([
             'name' => 'nullable|string|max:255',
             'phone_number' => 'required|string|max:20',
+            'institution' => 'nullable|string|max:150',
+            'gender' => ['nullable', Rule::in(['Laki-laki', 'Perempuan'])],
             'group_id' => ['nullable', Rule::exists('groups', 'id')->where('user_id', $userId)],
             'is_valid_wa' => 'nullable|boolean',
         ]);
@@ -78,19 +89,20 @@ class ContactController extends Controller
         }
 
         $name = trim((string) ($validated['name'] ?? ''));
+        $institution = trim((string) ($validated['institution'] ?? ''));
         $isValidWa = $request->boolean('is_valid_wa', true);
-        $connectedDevice = Device::where('user_id', $userId)->where('status', 'connected')->first();
-        if ($connectedDevice) {
-            $check = $this->gateway->checkNumberExists($connectedDevice, $phoneCheck['phone']);
-            if ($check['ok']) {
-                $isValidWa = (bool) $check['exists'];
-            }
+
+        $check = $this->verifyPhoneAcrossConnectedDevices($userId, $phoneCheck['phone']);
+        if ($check !== null && $check['ok']) {
+            $isValidWa = (bool) $check['exists'];
         }
 
-        Contact::create([
+        $contact = Contact::create([
             'user_id' => $userId,
             'name' => $name !== '' ? $name : null,
             'phone_number' => $phoneCheck['phone'],
+            'institution' => $institution !== '' ? $institution : null,
+            'gender' => $validated['gender'] ?? null,
             'group_id' => $validated['group_id'] ?? null,
             'is_valid_wa' => $isValidWa,
         ]);
@@ -106,6 +118,8 @@ class ContactController extends Controller
         $validated = $request->validate([
             'name' => 'nullable|string|max:255',
             'phone_number' => 'required|string|max:20',
+            'institution' => 'nullable|string|max:150',
+            'gender' => ['nullable', Rule::in(['Laki-laki', 'Perempuan'])],
             'group_id' => ['nullable', Rule::exists('groups', 'id')->where('user_id', $userId)],
             'is_valid_wa' => 'nullable|boolean',
         ]);
@@ -118,10 +132,13 @@ class ContactController extends Controller
         }
 
         $name = trim((string) ($validated['name'] ?? ''));
+        $institution = trim((string) ($validated['institution'] ?? ''));
 
         $contact->update([
             'name' => $name !== '' ? $name : null,
             'phone_number' => $phoneCheck['phone'],
+            'institution' => $institution !== '' ? $institution : null,
+            'gender' => $validated['gender'] ?? null,
             'group_id' => $validated['group_id'] ?? null,
             'is_valid_wa' => $request->boolean('is_valid_wa', false),
         ]);
@@ -143,15 +160,13 @@ class ContactController extends Controller
         $userId = Auth::id();
         abort_unless((int) $contact->user_id === (int) $userId, 403, 'Anda tidak berhak memverifikasi kontak ini.');
 
-        $device = Device::where('user_id', $userId)->where('status', 'connected')->first();
+        $check = $this->verifyPhoneAcrossConnectedDevices($userId, $contact->phone_number);
 
-        if (!$device) {
+        if ($check === null) {
             return redirect()->route('contacts.index')->withErrors([
                 'wa_verify' => 'Hubungkan minimal satu perangkat WhatsApp di menu Perangkat untuk mengecek nomor.',
             ]);
         }
-
-        $check = $this->gateway->checkNumberExists($device, $contact->phone_number);
 
         $name = trim((string) $contact->name);
         $targetDesc = $name !== ''
@@ -208,9 +223,14 @@ class ContactController extends Controller
             if (count($row) === 1) {
                 $name = null;
                 $rawPhone = $col0;
+                $institution = null;
+                $gender = null;
             } else {
                 $name = $col0 !== '' ? $col0 : null;
                 $rawPhone = trim((string) ($row[1] ?? ''));
+                $rawInstitution = trim((string) ($row[2] ?? ''));
+                $institution = $rawInstitution !== '' ? mb_substr($rawInstitution, 0, 150) : null;
+                $gender = $this->normalizeGender($row[3] ?? null);
             }
 
             $phone = $this->formatPhoneNumber($rawPhone);
@@ -228,6 +248,8 @@ class ContactController extends Controller
                 'user_id' => $userId,
                 'name' => $name,
                 'phone_number' => $phone,
+                'institution' => $institution,
+                'gender' => $gender,
                 'group_id' => $request->input('group_id') ?: null,
                 'is_valid_wa' => true,
             ]);
@@ -330,5 +352,64 @@ class ContactController extends Controller
     private function formatPhoneNumber(string $phone): string
     {
         return PhoneNumber::normalize($phone);
+    }
+
+    private function normalizeGender(?string $raw): ?string
+    {
+        $val = strtolower(trim((string) $raw));
+        if ($val === '') {
+            return null;
+        }
+
+        return match ($val) {
+            'l', 'laki', 'laki-laki', 'pria', 'm', 'male' => 'Laki-laki',
+            'p', 'perempuan', 'wanita', 'f', 'female' => 'Perempuan',
+            default => null,
+        };
+    }
+
+    /**
+     * Try verifying a phone number across all connected devices, syncing stale sessions if a device expired in WAHA.
+     *
+     * @return ?array{ok: bool, exists: ?bool, chat_id: ?string, message: ?string}
+     */
+    private function verifyPhoneAcrossConnectedDevices(int $userId, string $phone): ?array
+    {
+        $devices = Device::where('user_id', $userId)
+            ->where('status', 'connected')
+            ->orderByDesc('last_active_at')
+            ->latest('id')
+            ->get();
+
+        if ($devices->isEmpty()) {
+            return null;
+        }
+
+        $lastFailure = null;
+
+        foreach ($devices as $device) {
+            $check = $this->gateway->checkNumberExists($device, $phone);
+            if ($check['ok']) {
+                return $check;
+            }
+
+            $lastFailure = $check;
+
+            // Check whether this device's WAHA session actually expired/disconnected so other active devices can be tried.
+            $liveStatus = $this->gateway->getSessionStatus($device);
+            if ($liveStatus['ok'] && $liveStatus['status'] !== 'connected') {
+                $device->update([
+                    'status' => $liveStatus['status'],
+                    'qr_code' => $liveStatus['qr_image'] ?: $device->qr_code,
+                ]);
+                continue;
+            }
+
+            if (!$liveStatus['ok']) {
+                return $check;
+            }
+        }
+
+        return $lastFailure;
     }
 }

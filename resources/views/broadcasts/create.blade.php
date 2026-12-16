@@ -73,6 +73,22 @@
       },
       delaySeconds: '{{ old('delay_seconds', $duplicate?->delay_seconds ?? 60) }}',
       message: @js(old('message', $duplicate?->message ?? '')),
+      insertVariable(token) {
+          const textarea = this.$refs.messageInput;
+          const current = this.message || '';
+          if (!textarea) {
+              this.message = current + token;
+              return;
+          }
+          const start = textarea.selectionStart ?? current.length;
+          const end = textarea.selectionEnd ?? current.length;
+          this.message = current.slice(0, start) + token + current.slice(end);
+          this.$nextTick(() => {
+              textarea.focus();
+              const pos = start + token.length;
+              textarea.setSelectionRange(pos, pos);
+          });
+      },
       attachments: [],
       lightboxOpen: false,
       lightboxIndex: 0,
@@ -256,9 +272,16 @@
                 <div>
                     <div class="flex items-center justify-between mb-1">
                         <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Isi Pesan</label>
-                        <span class="text-xs text-gray-400">Variabel: <code class="bg-gray-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-emerald-600 dark:text-emerald-400 font-mono">{nama}</code></span>
+                        <span class="text-xs text-gray-400 inline-flex items-center gap-1.5">
+                            Variabel:
+                            <button type="button" @click="insertVariable('{nama}')"
+                                title="Klik untuk menyisipkan {nama} ke isi pesan"
+                                class="bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-md text-emerald-700 dark:text-emerald-300 font-mono font-semibold transition active:scale-95 cursor-pointer focus:outline-none">
+                                {nama}
+                            </button>
+                        </span>
                     </div>
-                    <textarea name="message" required x-model="message" rows="6" placeholder="Ketik pesan..." class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 dark:placeholder-gray-500 text-sm focus:border-emerald-500 focus:ring-emerald-500"></textarea>
+                    <textarea name="message" x-ref="messageInput" required x-model="message" rows="6" placeholder="Ketik pesan..." class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 dark:placeholder-gray-500 text-sm focus:border-emerald-500 focus:ring-emerald-500"></textarea>
                 </div>
 
                 <div>

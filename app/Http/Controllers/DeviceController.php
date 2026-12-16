@@ -233,8 +233,14 @@ class DeviceController extends Controller
         }
 
         if ($this->phoneBelongsToOtherDevice($sessionPhone ?? $phoneCheck['phone'], $device)) {
+            $this->gateway->disconnectSession($device);
+            $device->update([
+                'status' => 'disconnected',
+                'qr_code' => $this->generateQrPayload($device->session_id),
+            ]);
+
             return back()
-                ->withErrors(['phone_number' => 'Nomor WhatsApp sesi ini sudah digunakan oleh perangkat lain.'])
+                ->withErrors(['phone_number' => 'Nomor WhatsApp sesi ini sudah digunakan oleh perangkat lain. Sesi perangkat ini telah diputuskan.'])
                 ->withInput();
         }
 
@@ -270,7 +276,7 @@ class DeviceController extends Controller
             );
         }
 
-        $gatewayResult = $this->gateway->startSession($device);
+        $gatewayResult = $this->gateway->resetSession($device);
 
         if ($gatewayResult['ok']) {
             $applied = $this->syncDeviceFromGatewayResult($device, $gatewayResult, $this->generateQrPayload($device->session_id));
@@ -284,7 +290,7 @@ class DeviceController extends Controller
 
             $msg = $gatewayResult['status'] === 'connected'
                 ? "Perangkat {$device->name} sudah terhubung."
-                : "QR Code perangkat {$device->name} berhasil diperbarui.";
+                : "Sesi perangkat {$device->name} direset ke Perlu Scan. Silakan scan QR Code baru.";
 
             return redirect()->route('devices.index')->with('success', $msg);
         }
@@ -324,7 +330,7 @@ class DeviceController extends Controller
             if (!$applied) {
                 return redirect()->route('devices.index')->with(
                     'info',
-                    "Nomor WhatsApp sesi ini sudah terdaftar pada perangkat lain. {$device->name} tetap berstatus Terputus."
+                    "Nomor WhatsApp sesi ini sudah terdaftar pada perangkat lain. Sesi {$device->name} diputuskan."
                 );
             }
 
@@ -373,12 +379,16 @@ class DeviceController extends Controller
             $applied = $this->syncDeviceFromGatewayResult($device, $gatewayResult);
             $device->refresh();
 
+            if (!$applied) {
+                session()->flash('info', "Nomor WhatsApp sesi ini sudah terdaftar pada perangkat lain. Sesi {$device->name} diputuskan.");
+            }
+
             return response()->json([
                 'ok' => true,
                 'waha_offline' => false,
                 'status' => $device->status,
                 'phone_number' => $device->phone_number,
-                'message' => $applied ? null : 'Nomor WhatsApp sesi ini sudah digunakan perangkat lain.',
+                'message' => $applied ? null : 'Nomor WhatsApp sesi ini sudah digunakan perangkat lain. Sesi perangkat ini telah diputuskan.',
                 ...$this->qrUrlsFor($device),
             ]);
         }
@@ -530,9 +540,13 @@ class DeviceController extends Controller
         $coreOwner = $this->otherConnectedCoreDevice($device);
 
         if ($phoneConflict || ($coreOwner !== null && $gatewayResult['status'] === 'connected')) {
+            if ($phoneConflict && $coreOwner === null) {
+                $this->gateway->disconnectSession($device);
+            }
+
             $device->update([
                 'status' => 'disconnected',
-                'qr_code' => $fallbackQr ?? $device->qr_code ?? $this->generateQrPayload($device->session_id),
+                'qr_code' => $fallbackQr ?? $this->generateQrPayload($device->session_id),
             ]);
 
             return false;

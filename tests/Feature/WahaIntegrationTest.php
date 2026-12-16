@@ -197,7 +197,8 @@ class WahaIntegrationTest extends TestCase
 
         Http::assertSent(function (Request $req) {
             return str_ends_with($req->url(), '/api/sendImage')
-                && str_starts_with((string) ($req['file']['data'] ?? ''), 'data:image/png;base64,');
+                && ($req['file']['data'] ?? null) === base64_encode('fake-image-content')
+                && !str_starts_with((string) ($req['file']['data'] ?? ''), 'data:');
         });
     }
 
@@ -421,5 +422,185 @@ class WahaIntegrationTest extends TestCase
 
         $this->assertSame('connected', $owner->fresh()->status);
         $this->assertSame('connected', $cs->fresh()->status);
+    }
+
+    public function test_multi_session_duplicate_phone_disconnects_waha_and_refresh_qr_resets_session_to_scan_required(): void
+    {
+        config(['services.whatsapp.waha.core_only' => false]);
+        $user = User::factory()->create();
+
+        Device::create([
+            'user_id' => $user->id,
+            'name' => 'CS Pertama',
+            'phone_number' => '6281912341234',
+            'session_id' => 'aero_cs_first',
+            'status' => 'connected',
+        ]);
+
+        $owner = Device::create([
+            'user_id' => $user->id,
+            'name' => 'Owner Kedua',
+            'phone_number' => null,
+            'session_id' => 'aero_owner_kedua',
+            'status' => 'scan_required',
+            'qr_code' => 'old-qr',
+        ]);
+
+        $getSessionCalls = 0;
+        Http::fake(function (Request $req) use (&$getSessionCalls) {
+            $url = $req->url();
+
+            if ($req->method() === 'DELETE' && str_ends_with($url, '/api/sessions/aero_owner_kedua')) {
+                return Http::response(['status' => 'DELETED'], 200);
+            }
+            if ($req->method() === 'GET' && str_ends_with($url, '/api/sessions/aero_owner_kedua')) {
+                $getSessionCalls++;
+                return $getSessionCalls === 1
+                    ? Http::response(['status' => 'WORKING', 'me' => ['id' => '6281912341234@c.us']], 200)
+                    : Http::response(['status' => 'SCAN_QR_CODE'], 200);
+            }
+            if (str_contains($url, '/logout') || str_contains($url, '/stop')) {
+                return Http::response(['status' => 'STOPPED'], 200);
+            }
+            if ($req->method() === 'POST' && str_ends_with($url, '/api/sessions')) {
+                return Http::response(['name' => 'aero_owner_kedua', 'status' => 'SCAN_QR_CODE'], 201);
+            }
+            if (str_contains($url, '/auth/qr')) {
+                return Http::response('fresh-qr-after-reset', 200, ['Content-Type' => 'image/png']);
+            }
+
+            return Http::response([], 200);
+        });
+
+        $this->actingAs($user)->post("/devices/{$owner->id}/check-status")
+            ->assertRedirect(route('devices.index'))
+            ->assertSessionHas('info');
+
+        $this->assertSame('disconnected', $owner->fresh()->status);
+        $this->assertNull($owner->fresh()->phone_number);
+
+        Http::assertSent(fn (Request $req) => $req->method() === 'POST' && str_ends_with($req->url(), '/api/sessions/aero_owner_kedua/logout'));
+        Http::assertSent(fn (Request $req) => $req->method() === 'DELETE' && str_ends_with($req->url(), '/api/sessions/aero_owner_kedua'));
+
+        $this->actingAs($user)->post("/devices/{$owner->id}/refresh-qr")
+            ->assertRedirect(route('devices.index'))
+            ->assertSessionHas('success');
+
+        $owner->refresh();
+        $this->assertSame('scan_required', $owner->status);
+        $this->assertSame('data:image/png;base64,' . base64_encode('fresh-qr-after-reset'), $owner->qr_code);
+    }
+
+    public function test_contact_verify_wa_falls_back_to_other_connected_device_and_syncs_expired_session(): void
+    {
+        config(['services.whatsapp.waha.core_only' => false]);
+        $user = User::factory()->create();
+
+        $expiredDevice = Device::create([
+            'user_id' => $user->id,
+            'name' => 'CS Expired',
+            'phone_number' => '6281912341232',
+            'session_id' => 'aero_cs_expired',
+            'status' => 'connected',
+            'last_active_at' => now(),
+        ]);
+
+        $healthyDevice = Device::create([
+            'user_id' => $user->id,
+            'name' => 'Owner Sehat',
+            'phone_number' => '6281912341233',
+            'session_id' => 'aero_owner_healthy',
+            'status' => 'connected',
+            'last_active_at' => now()->subMinute(),
+        ]);
+
+        $contact = Contact::create([
+            'user_id' => $user->id,
+            'name' => 'Calon Klien',
+            'phone_number' => '6281234567890',
+            'is_valid_wa' => false,
+        ]);
+
+        Http::fake([
+            '*/api/contacts/check-exists*session=aero_cs_expired*' => Http::response(['message' => 'Session status is not as expected'], 422),
+            '*/api/sessions/aero_cs_expired' => Http::response(['status' => 'SCAN_QR_CODE'], 200),
+            '*/api/*/auth/qr*' => Http::response('new-qr-for-expired', 200, ['Content-Type' => 'image/png']),
+            '*/api/contacts/check-exists*session=aero_owner_healthy*' => Http::response([
+                'numberExists' => true,
+                'chatId' => '6281234567890@c.us',
+            ], 200),
+        ]);
+
+        $this->actingAs($user)->post("/contacts/{$contact->id}/verify-wa")
+            ->assertRedirect(route('contacts.index'))
+            ->assertSessionHas('success');
+
+        $this->assertTrue((bool) $contact->fresh()->is_valid_wa);
+        $this->assertSame('scan_required', $expiredDevice->fresh()->status);
+        $this->assertSame('connected', $healthyDevice->fresh()->status);
+    }
+
+    public function test_broadcast_job_sends_video_via_send_video_and_pdf_via_send_file_with_raw_base64(): void
+    {
+        Storage::fake('public');
+
+        $device = Device::create([
+            'name' => 'WAHA Media',
+            'phone_number' => '6281100003333',
+            'session_id' => 'aero_media_01',
+            'status' => 'connected',
+        ]);
+
+        $contact = Contact::create(['name' => 'Nadia', 'phone_number' => '6281299991111']);
+
+        Storage::disk('public')->put('broadcasts/clip.mp4', 'fake-mp4-binary');
+        Storage::disk('public')->put('broadcasts/brosur.pdf', '%PDF-1.4 fake-pdf');
+
+        $broadcast = Broadcast::create([
+            'device_id' => $device->id,
+            'name' => 'Video dan PDF',
+            'message' => 'Halo {nama}',
+            'delay_seconds' => 60,
+            'status' => 'pending',
+            'total_recipients' => 1,
+        ]);
+        $broadcast->contacts()->attach([$contact->id]);
+        $broadcast->attachments()->create([
+            'file_path' => 'broadcasts/clip.mp4',
+            'file_name' => 'clip.mp4',
+            'mime_type' => 'application/octet-stream',
+            'file_size' => 15,
+        ]);
+        $broadcast->attachments()->create([
+            'file_path' => 'broadcasts/brosur.pdf',
+            'file_name' => 'brosur.pdf',
+            'mime_type' => 'application/pdf',
+            'file_size' => 17,
+        ]);
+
+        Http::fake([
+            '*/api/sendVideo' => Http::response(['id' => ['_serialized' => 'vid_1']], 200),
+            '*/api/sendFile' => Http::response(['id' => ['_serialized' => 'file_1']], 200),
+            '*/api/sendText' => Http::response(['id' => ['_serialized' => 'txt_1']], 200),
+        ]);
+
+        $job = new ProcessBroadcastJob($broadcast->id, sleepBetweenMessages: false);
+        $job->handle(app(WhatsAppGatewayInterface::class));
+
+        $this->assertSame('completed', $broadcast->fresh()->status);
+
+        Http::assertSent(function (Request $req) {
+            return str_ends_with($req->url(), '/api/sendVideo')
+                && ($req['file']['mimetype'] ?? null) === 'video/mp4'
+                && ($req['file']['filename'] ?? null) === 'clip.mp4'
+                && ($req['file']['data'] ?? null) === base64_encode('fake-mp4-binary');
+        });
+
+        Http::assertSent(function (Request $req) {
+            return str_ends_with($req->url(), '/api/sendFile')
+                && ($req['file']['mimetype'] ?? null) === 'application/pdf'
+                && ($req['file']['filename'] ?? null) === 'brosur.pdf'
+                && ($req['file']['data'] ?? null) === base64_encode('%PDF-1.4 fake-pdf');
+        });
     }
 }

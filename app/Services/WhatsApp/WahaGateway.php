@@ -67,7 +67,8 @@ class WahaGateway implements WhatsAppGatewayInterface
             }
 
             $data = $response->json() ?? [];
-            $mappedStatus = $this->mapSessionStatus((string) ($data['status'] ?? 'STOPPED'));
+            $rawWahaStatus = strtoupper((string) ($data['status'] ?? 'STOPPED'));
+            $mappedStatus = $this->mapSessionStatus($rawWahaStatus, $device->status);
             $phone = $this->extractPhoneFromMe($data['me'] ?? null) ?? $device->phone_number;
             $qrImage = $mappedStatus === 'scan_required' ? $this->fetchQrImage($session) : null;
 
@@ -91,6 +92,10 @@ class WahaGateway implements WhatsAppGatewayInterface
             $logoutResponse = $this->client()->post("/api/sessions/{$session}/logout");
             $this->client()->post("/api/sessions/{$session}/stop");
 
+            if (!$this->isCoreOnlyMode()) {
+                $this->client()->delete("/api/sessions/{$session}");
+            }
+
             if (!$logoutResponse->successful() && $logoutResponse->status() !== 404 && $logoutResponse->status() !== 422) {
                 return [
                     'ok' => false,
@@ -104,6 +109,34 @@ class WahaGateway implements WhatsAppGatewayInterface
                 'ok' => false,
                 'message' => 'Layanan gateway WhatsApp tidak terjangkau.',
             ];
+        }
+    }
+
+    public function resetSession(Device $device): array
+    {
+        $session = $this->resolveSessionName($device);
+
+        try {
+            $this->client()->post("/api/sessions/{$session}/logout");
+            $this->client()->post("/api/sessions/{$session}/stop");
+
+            if (!$this->isCoreOnlyMode()) {
+                $deleteResponse = $this->client()->delete("/api/sessions/{$session}");
+
+                if (!$deleteResponse->successful() && $deleteResponse->status() !== 404 && $deleteResponse->status() !== 422) {
+                    return [
+                        'ok' => false,
+                        'status' => $device->status,
+                        'qr_image' => null,
+                        'phone_number' => $device->phone_number,
+                        'message' => $this->extractError($deleteResponse->json(), 'Gagal mereset sesi WhatsApp.'),
+                    ];
+                }
+            }
+
+            return $this->startSession($device);
+        } catch (ConnectionException $e) {
+            return $this->unreachableResult($device);
         }
     }
 
@@ -199,10 +232,14 @@ class WahaGateway implements WhatsAppGatewayInterface
 
         $session = $this->resolveSessionName($device);
         $chatId = PhoneNumber::normalize($phone) . '@c.us';
-        $safeMime = $mimeType !== '' ? $mimeType : 'application/octet-stream';
+        $safeMime = $this->resolveMimeType($absolutePath, $fileName, $mimeType);
         $base64 = base64_encode((string) file_get_contents($absolutePath));
 
-        $endpoint = str_starts_with($safeMime, 'image/') ? '/api/sendImage' : '/api/sendFile';
+        $endpoint = match (true) {
+            str_starts_with($safeMime, 'image/') => '/api/sendImage',
+            str_starts_with($safeMime, 'video/') => '/api/sendVideo',
+            default => '/api/sendFile',
+        };
 
         $payload = [
             'session' => $session,
@@ -210,7 +247,7 @@ class WahaGateway implements WhatsAppGatewayInterface
             'file' => [
                 'mimetype' => $safeMime,
                 'filename' => $fileName,
-                'data' => "data:{$safeMime};base64,{$base64}",
+                'data' => $base64,
             ],
         ];
 
@@ -275,20 +312,63 @@ class WahaGateway implements WhatsAppGatewayInterface
         }
     }
 
+    private function isCoreOnlyMode(): bool
+    {
+        return (bool) config('services.whatsapp.waha.core_only', true);
+    }
+
     private function resolveSessionName(Device $device): string
     {
-        if (config('services.whatsapp.waha.core_only', true)) {
+        if ($this->isCoreOnlyMode()) {
             return (string) config('services.whatsapp.waha.default_session', 'default');
         }
 
         return $device->session_id;
     }
 
-    private function mapSessionStatus(string $wahaStatus): string
+    private function resolveMimeType(string $absolutePath, string $fileName, string $mimeType): string
+    {
+        $normalized = strtolower(trim($mimeType));
+        if ($normalized !== '' && $normalized !== 'application/octet-stream') {
+            return $normalized;
+        }
+
+        $ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+        $fromExt = match ($ext) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'gif' => 'image/gif',
+            'webp' => 'image/webp',
+            'mp4', 'm4v' => 'video/mp4',
+            'mov' => 'video/quicktime',
+            'webm' => 'video/webm',
+            '3gp' => 'video/3gpp',
+            'mkv' => 'video/x-matroska',
+            'avi' => 'video/x-msvideo',
+            'pdf' => 'application/pdf',
+            default => null,
+        };
+
+        if ($fromExt !== null) {
+            return $fromExt;
+        }
+
+        if (function_exists('mime_content_type')) {
+            $detected = @mime_content_type($absolutePath);
+            if (is_string($detected) && $detected !== '') {
+                return strtolower($detected);
+            }
+        }
+
+        return 'application/octet-stream';
+    }
+
+    private function mapSessionStatus(string $wahaStatus, string $currentDeviceStatus = 'disconnected'): string
     {
         return match (strtoupper($wahaStatus)) {
             'WORKING' => 'connected',
-            'SCAN_QR_CODE', 'STARTING' => 'scan_required',
+            'STARTING' => $currentDeviceStatus === 'connected' ? 'connected' : 'scan_required',
+            'SCAN_QR_CODE' => 'scan_required',
             default => 'disconnected',
         };
     }

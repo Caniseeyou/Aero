@@ -335,4 +335,67 @@ class ContactAndGroupTest extends TestCase
 
         $this->assertDatabaseCount('contacts', 0);
     }
+
+    public function test_contact_institution_and_gender_can_be_stored_updated_filtered_searched_and_imported(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/contacts', [
+            'name' => 'Raka',
+            'phone_number' => '081211112222',
+            'institution' => 'Dinas Pendidikan',
+            'gender' => 'Laki-laki',
+        ])->assertRedirect(route('contacts.index'));
+
+        $raka = Contact::where('name', 'Raka')->firstOrFail();
+        $this->assertSame('Dinas Pendidikan', $raka->institution);
+        $this->assertSame('Laki-laki', $raka->gender);
+
+        $this->actingAs($user)->from('/contacts')->post('/contacts', [
+            'name' => 'Salah Gender',
+            'phone_number' => '081211119999',
+            'gender' => 'Lainnya',
+        ])->assertSessionHasErrors('gender');
+
+        $this->actingAs($user)->put("/contacts/{$raka->id}", [
+            'name' => 'Raka Pratama',
+            'phone_number' => '6281211112222',
+            'institution' => 'PT Aero Nusantara',
+            'gender' => 'Laki-laki',
+            'is_valid_wa' => true,
+        ])->assertRedirect(route('contacts.index'));
+
+        $this->assertSame('PT Aero Nusantara', $raka->fresh()->institution);
+
+        $csvContent = "Nama,Nomor,Instansi,Gender\n"
+            . "Sinta,081355556666,Universitas Brawijaya,P\n"
+            . "Bagas,081377778888,PT Sumber Makmur,Laki-laki\n";
+        $file = UploadedFile::fake()->createWithContent('lengkap.csv', $csvContent);
+
+        $this->actingAs($user)->post('/contacts/import', ['file' => $file])
+            ->assertRedirect(route('contacts.index'));
+
+        $this->assertDatabaseHas('contacts', [
+            'name' => 'Sinta',
+            'phone_number' => '6281355556666',
+            'institution' => 'Universitas Brawijaya',
+            'gender' => 'Perempuan',
+        ]);
+        $this->assertDatabaseHas('contacts', [
+            'name' => 'Bagas',
+            'phone_number' => '6281377778888',
+            'institution' => 'PT Sumber Makmur',
+            'gender' => 'Laki-laki',
+        ]);
+
+        $this->actingAs($user)->get('/contacts?search=Brawijaya')
+            ->assertOk()
+            ->assertSee('Sinta')
+            ->assertDontSee('Raka Pratama');
+
+        $this->actingAs($user)->get('/contacts?gender=Perempuan')
+            ->assertOk()
+            ->assertSee('Sinta')
+            ->assertDontSee('Bagas');
+    }
 }

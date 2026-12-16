@@ -37,7 +37,7 @@
          showImportModal: false,
          showGroupModal: false,
          showDeleteModal: false,
-         editData: { id: '', name: '', phone_number: '', group_id: '', is_valid_wa: true },
+         editData: { id: '', name: '', phone_number: '', institution: '', gender: '', group_id: '', is_valid_wa: true },
          deleteData: { action: '', title: '', prefix: '', name: '', suffix: '' }
      }"
     @keydown.escape.window="if (showDeleteModal) { showDeleteModal = false } else { showAddModal = false; showEditModal = false; showImportModal = false; showGroupModal = false }">
@@ -117,7 +117,7 @@
                 <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atau nomor WhatsApp..."
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, nomor WA, atau instansi..."
                     class="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 dark:placeholder-gray-500 text-sm focus:border-emerald-500 focus:ring-emerald-500">
             </div>
 
@@ -133,11 +133,19 @@
                     @endforeach
                 </select>
 
+                <select name="gender" onchange="this.form.submit()"
+                    class="pl-4 pr-10 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-gray-600 dark:text-gray-200 focus:border-emerald-500 focus:ring-emerald-500">
+                    <option value="">Semua Gender</option>
+                    <option value="Laki-laki" {{ request('gender') === 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
+                    <option value="Perempuan" {{ request('gender') === 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
+                    <option value="none" {{ request('gender') === 'none' ? 'selected' : '' }}>Belum Diisi</option>
+                </select>
+
                 <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition active:scale-95 focus:outline-none">
                     Cari
                 </button>
 
-                @if(request()->filled('search') || request()->filled('group_id'))
+                @if(request()->filled('search') || request()->filled('group_id') || request()->filled('gender'))
                 <a href="{{ route('contacts.index') }}" class="px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 text-xs font-semibold text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800 transition active:scale-95">
                     Reset
                 </a>
@@ -175,7 +183,7 @@
                 </div>
 
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-100 dark:border-slate-800">
-                    <div>
+                    <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                         @if($contact->group)
                         <span class="inline-block whitespace-nowrap bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 text-[11px] px-2.5 py-0.5 rounded-full font-medium border border-purple-100 dark:border-purple-800">
                             {{ $contact->group->name }}
@@ -183,9 +191,21 @@
                         @else
                         <span class="text-[11px] text-gray-400">Tanpa Grup</span>
                         @endif
+
+                        @if($contact->institution)
+                        <span class="inline-block whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] px-2 py-0.5 rounded-full font-medium max-w-[140px] truncate">
+                            {{ $contact->institution }}
+                        </span>
+                        @endif
+
+                        @if($contact->gender)
+                        <span class="inline-block whitespace-nowrap {{ $contact->gender === 'Laki-laki' ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-100 dark:border-sky-800' : 'bg-pink-50 dark:bg-pink-950/50 text-pink-700 dark:text-pink-300 border-pink-100 dark:border-pink-800' }} text-[11px] px-2 py-0.5 rounded-full font-medium border">
+                            {{ $contact->gender }}
+                        </span>
+                        @endif
                     </div>
 
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 shrink-0">
                         <form action="{{ route('contacts.verifyWa', $contact) }}" method="POST"
                             x-data="{ submitting: false }" @submit="setTimeout(() => submitting = true, 0)"
                             class="inline-flex m-0">
@@ -197,7 +217,7 @@
                         </form>
 
                         <button type="button"
-                            @click="editData = { id: {{ $contact->id }}, name: @js($contact->name ?? ''), phone_number: @js($contact->phone_number), group_id: '{{ $contact->group_id ?? '' }}', is_valid_wa: {{ $contact->is_valid_wa ? 'true' : 'false' }} }; showEditModal = true"
+                            @click="editData = { id: {{ $contact->id }}, name: @js($contact->name ?? ''), phone_number: @js($contact->phone_number), institution: @js($contact->institution ?? ''), gender: @js($contact->gender ?? ''), group_id: '{{ $contact->group_id ?? '' }}', is_valid_wa: {{ $contact->is_valid_wa ? 'true' : 'false' }} }; showEditModal = true"
                             class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                             Edit
                         </button>
@@ -223,6 +243,8 @@
                     <tr class="whitespace-nowrap">
                         <th class="py-3 px-4">Nama Kontak</th>
                         <th class="py-3 px-4">Nomor WhatsApp</th>
+                        <th class="py-3 px-4">Instansi</th>
+                        <th class="py-3 px-4">Gender</th>
                         <th class="py-3 px-4">Grup Target</th>
                         <th class="py-3 px-4">Status</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
@@ -242,6 +264,22 @@
                             @endif
                         </td>
                         <td class="py-3.5 px-4 font-mono whitespace-nowrap">+{{ $contact->phone_number }}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            @if($contact->institution)
+                            <span class="text-gray-700 dark:text-gray-200">{{ $contact->institution }}</span>
+                            @else
+                            <span class="text-xs text-gray-400">-</span>
+                            @endif
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            @if($contact->gender)
+                            <span class="inline-block whitespace-nowrap {{ $contact->gender === 'Laki-laki' ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-100 dark:border-sky-800' : 'bg-pink-50 dark:bg-pink-950/50 text-pink-700 dark:text-pink-300 border-pink-100 dark:border-pink-800' }} text-xs px-2.5 py-0.5 rounded-full font-medium border">
+                                {{ $contact->gender }}
+                            </span>
+                            @else
+                            <span class="text-xs text-gray-400">-</span>
+                            @endif
+                        </td>
                         <td class="py-3.5 px-4">
                             @if($contact->group)
                             <span class="inline-block whitespace-nowrap bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 text-xs px-3 py-1 rounded-full font-medium border border-purple-100 dark:border-purple-800">
@@ -275,7 +313,7 @@
                                 </form>
 
                                 <button type="button"
-                                    @click="editData = { id: {{ $contact->id }}, name: @js($contact->name ?? ''), phone_number: @js($contact->phone_number), group_id: '{{ $contact->group_id ?? '' }}', is_valid_wa: {{ $contact->is_valid_wa ? 'true' : 'false' }} }; showEditModal = true"
+                                    @click="editData = { id: {{ $contact->id }}, name: @js($contact->name ?? ''), phone_number: @js($contact->phone_number), institution: @js($contact->institution ?? ''), gender: @js($contact->gender ?? ''), group_id: '{{ $contact->group_id ?? '' }}', is_valid_wa: {{ $contact->is_valid_wa ? 'true' : 'false' }} }; showEditModal = true"
                                     class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                                     Edit
                                 </button>
@@ -290,7 +328,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="py-8 text-center text-gray-400 text-sm">
+                        <td colspan="7" class="py-8 text-center text-gray-400 text-sm">
                             Belum ada data kontak yang sesuai.
                         </td>
                     </tr>
@@ -332,13 +370,29 @@
                 @csrf
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Nama Kontak (Opsional)</label>
-                    <input type="text" name="name" placeholder="Contoh: Galih (bisa dikosongkan)"
+                    <input type="text" name="name" placeholder="Contoh: Galih"
                         class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Nomor WhatsApp</label>
                     <input type="text" name="phone_number" required placeholder="Contoh: 081234567890"
                         class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Instansi (Opsional)</label>
+                        <input type="text" name="institution" placeholder="Contoh: PT Galih Abadi"
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Gender (Opsional)</label>
+                        <select name="gender"
+                            class="w-full pl-3 pr-10 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                            <option value="">Pilih Gender</option>
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Grup (Opsional)</label>
@@ -396,7 +450,7 @@
                 @csrf
                 @method('PUT')
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Nama Kontak (Opsional)</label>
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Nama Kontak</label>
                     <input type="text" name="name" x-model="editData.name" placeholder="Bisa dikosongkan"
                         class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
                 </div>
@@ -404,6 +458,22 @@
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Nomor WhatsApp</label>
                     <input type="text" name="phone_number" x-model="editData.phone_number" required
                         class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Instansi</label>
+                        <input type="text" name="institution" x-model="editData.institution" placeholder="Contoh: PT Galih Abadi"
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Gender</label>
+                        <select name="gender" x-model="editData.gender"
+                            class="w-full pl-3 pr-10 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                            <option value="">Pilih Gender</option>
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Grup</label>
@@ -461,7 +531,7 @@
             class="relative z-10 my-auto bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform transition-all">
             <h4 class="text-base font-bold text-gray-800 dark:text-gray-100 mb-1">Import Kontak</h4>
             <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">
-                Format CSV: <code class="bg-gray-100 dark:bg-slate-800 px-1 py-0.5 rounded">Nama,Nomor</code> atau hanya <code class="bg-gray-100 dark:bg-slate-800 px-1 py-0.5 rounded">Nomor</code> saja (contoh: <code class="bg-gray-100 dark:bg-slate-800 px-1 py-0.5 rounded">Galih,081234567890</code> atau <code class="bg-gray-100 dark:bg-slate-800 px-1 py-0.5 rounded">,081234567890</code>).
+                Format CSV: <code class="bg-gray-100 dark:bg-slate-800 px-1 py-0.5 rounded">Nama,Nomor,Instansi,Gender</code> atau <code class="bg-gray-100 dark:bg-slate-800 px-1 py-0.5 rounded">Nomor</code> saja (Nama, Instansi, Gender opsional; Gender: <code class="bg-gray-100 dark:bg-slate-800 px-1 py-0.5 rounded">L/P</code> atau <code class="bg-gray-100 dark:bg-slate-800 px-1 py-0.5 rounded">Laki-laki/Perempuan</code>).
             </p>
             <form action="{{ route('contacts.import') }}" method="POST" enctype="multipart/form-data"
                 x-data="{ submitting: false, csvFileName: '' }" @submit="setTimeout(() => submitting = true, 0)"

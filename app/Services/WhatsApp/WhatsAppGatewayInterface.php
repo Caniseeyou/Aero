@@ -40,6 +40,19 @@ interface WhatsAppGatewayInterface
     public function disconnectSession(Device $device): array;
 
     /**
+     * Purge any lingering session state and initialize a fresh QR session.
+     *
+     * @return array{
+     *     ok: bool,
+     *     status: string,
+     *     qr_image: ?string,
+     *     phone_number: ?string,
+     *     message: ?string
+     * }
+     */
+    public function resetSession(Device $device): array;
+
+    /**
      * Check whether a normalized phone number is registered on WhatsApp.
      *
      * @return array{ok: bool, exists: ?bool, chat_id: ?string, message: ?string}
