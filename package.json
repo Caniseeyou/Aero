@@ -1,5 +1,9 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
+    "name": "aero-web",
+    "version": "1.0.0",
+    "author": "ell <ifisayy@gmail.com>",
+    "license": "UNLICENSED",
     "private": true,
     "type": "module",
     "scripts": {
