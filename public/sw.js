@@ -1,17 +1,13 @@
-// Nama cache
 const CACHE_NAME = 'aero-cache-v1';
 
-// Saat service worker diinstal
 self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
-// Saat service worker aktif
 self.addEventListener('activate', (event) => {
     event.waitUntil(clients.claim());
 });
 
-// Menangani permintaan jaringan (khusus GET same-origin)
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') {
         return;

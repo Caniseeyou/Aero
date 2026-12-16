@@ -5,12 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="author" content="ell">
+    <meta name="copyright" content="Copyright (c) 2026 ell">
     <title>@yield('title', 'Aero')</title>
 
-    <!-- Scripts & Styles via Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -18,12 +18,10 @@
         }
     </style>
 
-    <!-- PWA Meta & Manifest -->
     <meta name="theme-color" content="#059669">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/Aero.svg') }}">
 
-    <!-- Registrasi Service Worker PWA -->
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -37,7 +35,6 @@
 
 <body x-data="{ sidebarOpen: window.innerWidth >= 1024 }" class="bg-gray-50 dark:bg-slate-950 text-gray-800 dark:text-gray-100 min-h-screen overflow-x-clip">
 
-    <!-- Sidebar -->
     <div x-show="sidebarOpen"
         @click="sidebarOpen = false"
         x-transition:enter="transition-opacity ease-linear duration-300"
@@ -53,18 +50,15 @@
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
         class="fixed inset-y-0 left-0 z-50 w-64 p-4 bg-slate-900 text-white flex flex-col justify-between gap-3 transition-transform duration-300 ease-in-out lg:z-40">
         <div class="flex flex-col flex-1 min-h-0">
-            <!-- Logo / Brand -->
             <div class="flex items-center gap-3 px-3 py-4 border-b border-slate-800 mb-4 shrink-0">
                 <img src="{{ asset('images/Aero.svg') }}" alt="Aero Logo" class="w-10 h-10 object-contain">
                 <div class="whitespace-nowrap">
                     <h1 class="font-bold text-lg leading-tight">Aero</h1>
-                    <span class="text-xs text-slate-400">Broadcast System</span>
+                    <span class="text-xs text-slate-400">Broadcast WhatsApp</span>
                 </div>
             </div>
 
-            <!-- Menu Navigation -->
             <nav class="space-y-1 flex-1 overflow-y-auto overflow-x-hidden min-h-0 pr-1">
-                <!-- Dashboard -->
                 <a href="{{ route('dashboard') }}"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 {{ request()->routeIs('dashboard') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white hover:translate-x-1' }}">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -73,7 +67,6 @@
                     <span>Dashboard</span>
                 </a>
 
-                <!-- Perangkat -->
                 <a href="{{ route('devices.index') }}"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 {{ request()->routeIs('devices.index') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white hover:translate-x-1' }}">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -82,7 +75,6 @@
                     <span>Perangkat</span>
                 </a>
 
-                <!-- Data Kontak & Grup -->
                 <a href="{{ route('contacts.index') }}"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 {{ request()->routeIs('contacts.index') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white hover:translate-x-1' }}">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -91,7 +83,6 @@
                     <span>Daftar Kontak</span>
                 </a>
 
-                <!-- Buat Broadcast -->
                 <a href="{{ route('broadcasts.create') }}"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 {{ request()->routeIs('broadcasts.create') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white hover:translate-x-1' }}">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,7 +91,6 @@
                     <span>Buat Broadcast</span>
                 </a>
 
-                <!-- Riwayat Broadcast -->
                 <a href="{{ route('broadcasts.index') }}"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 {{ request()->routeIs('broadcasts.index') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white hover:translate-x-1' }}">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -110,7 +100,6 @@
                 </a>
 
                 @if(Auth::user()?->isAdminOrDev())
-                <!-- Kelola User -->
                 <a href="{{ route('users.index') }}"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 {{ request()->routeIs('users.index') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white hover:translate-x-1' }}">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -122,13 +111,11 @@
             </nav>
         </div>
 
-        <!-- User Profile Footer + Pop-up Menu -->
         <div class="relative border-t border-slate-800 pt-3 shrink-0"
             x-data="{ profileMenuOpen: false }"
             @click.away="profileMenuOpen = false"
             @keydown.escape.window="profileMenuOpen = false">
 
-            <!-- POP-UP MENU (MUNCUL DI ATAS PROFIL) -->
             <div x-show="profileMenuOpen"
                 x-transition:enter="transition ease-out duration-150"
                 x-transition:enter-start="opacity-0 translate-y-2 scale-95"
@@ -139,7 +126,6 @@
                 style="display: none;"
                 class="absolute bottom-full left-0 mb-2 w-full bg-slate-800 border border-slate-700/80 rounded-2xl shadow-2xl p-1.5 z-50 text-slate-200">
 
-                <!-- Header Info Akun (Bukan Button) -->
                 <div class="flex items-center gap-2.5 px-2.5 py-2">
                     <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
                         {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 2)) }}
@@ -159,16 +145,14 @@
 
                 <div class="my-1.5 border-t border-slate-700/35"></div>
 
-                <!-- Menu Profile -->
                 <a href="{{ route('profile.edit') }}"
                     class="flex items-center gap-3 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-slate-700/60 transition">
                     <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
-                    <span>Profile</span>
+                    <span>Profil</span>
                 </a>
 
-                <!-- Menu Perangkat WhatsApp -->
                 <a href="{{ route('devices.index') }}"
                     class="flex items-center gap-3 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-slate-700/60 transition">
                     <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -179,7 +163,6 @@
 
                 <div class="my-1.5 border-t border-slate-700/70"></div>
 
-                <!-- Tombol Log Out -->
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit"
@@ -187,12 +170,11 @@
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                         </svg>
-                        <span>Log out</span>
+                        <span>Keluar</span>
                     </button>
                 </form>
             </div>
 
-            <!-- TOMBOL PEMICU PROFIL DI BAWAH SIDEBAR -->
             <button type="button"
                 @click="profileMenuOpen = !profileMenuOpen"
                 :class="profileMenuOpen ? 'bg-slate-800' : 'hover:bg-slate-800/70'"
@@ -215,34 +197,27 @@
         </div>
     </aside>
 
-    <!-- KONTEN UTAMA -->
     <div :class="sidebarOpen ? 'lg:pl-64' : ''"
         class="flex-1 flex flex-col min-h-screen min-w-0 transition-[padding] duration-300 ease-in-out">
-        <!-- TOP HEADER -->
         <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-slate-800 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
-            <!-- Tombol Toggle Sidebar + Judul Halaman -->
             <div class="flex items-center gap-3 min-w-0">
                 <button @click="sidebarOpen = !sidebarOpen"
                     type="button"
                     class="p-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg transition shrink-0"
                     title="Toggle Sidebar">
-                    <!-- Ikon Sidebar/Panel persis seperti gambar -->
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="18" height="18" x="3" y="3" rx="2" />
                         <path d="M9 3v18" />
                     </svg>
                 </button>
 
-                <!-- Garis Pemisah Vertikal ( | ) -->
                 <div class="h-4 w-px bg-gray-300 dark:bg-slate-700 shrink-0"></div>
 
-                <!-- Teks Judul -->
                 <h2 class="text-base font-semibold text-gray-800 dark:text-gray-100 truncate">
                     @yield('page_title', 'Dashboard')
                 </h2>
             </div>
 
-            <!-- Indikator Status WhatsApp -->
             @if(!empty($hasConnectedDevice))
             <a href="{{ route('devices.index') }}" class="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 px-3 py-1.5 rounded-full text-xs font-semibold border border-emerald-200 dark:border-emerald-800 shrink-0 whitespace-nowrap hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -256,11 +231,15 @@
             @endif
         </header>
 
-        <!-- KONTEN HALAMAN -->
         <main class="p-4 sm:p-6 lg:p-8 flex-1">
             @yield('content')
             {{ $slot ?? '' }}
         </main>
+
+        <footer class="px-4 sm:px-6 lg:px-8 py-3 border-t border-gray-200/70 dark:border-slate-800/80 text-xs text-gray-400 dark:text-slate-500 flex flex-wrap items-center justify-between gap-2">
+            <span>&copy; {{ date('Y') }} Aero</span>
+            <span>by ell</span>
+        </footer>
     </div>
 
 </body>
