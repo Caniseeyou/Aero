@@ -54,7 +54,7 @@ return [$d->id => [
         showDisconnectModal: false,
         showDeleteModal: false,
         showQrModal: false,
-        editData: { id: '', name: '', phone_number: '' },
+        editData: { id: '', name: '', phone_number: '', status: '' },
         connectData: { id: '', name: '', phone_number: '' },
         disconnectData: { id: '', name: '' },
         deleteData: { id: '', name: '', broadcasts_count: 0 },
@@ -154,7 +154,6 @@ return [$d->id => [
     }"
     @keydown.escape.window="showAddModal = false; showEditModal = false; showConnectModal = false; showDisconnectModal = false; showDeleteModal = false; showQrModal = false">
 
-    <!-- PESAN NOTIFIKASI ERROR -->
     @if ($errors->any())
     <div class="bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-4 py-3 rounded-xl text-sm space-y-1">
         <p class="font-semibold">Terjadi kesalahan:</p>
@@ -166,7 +165,6 @@ return [$d->id => [
     </div>
     @endif
 
-    <!-- HEADER ACTION -->
     <div class="flex items-center justify-end">
         <button type="button" @click="showAddModal = true"
             class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition active:scale-[0.98] flex items-center justify-center gap-2 shadow-sm focus:outline-none">
@@ -177,47 +175,39 @@ return [$d->id => [
         </button>
     </div>
 
-    <!-- STATS CARD RINGKASAN DINAMIS -->
     <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
-        <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center justify-between gap-2">
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider truncate">Perangkat</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100 mt-1">{{ $totalDevices }}</h3>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Total Perangkat</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">{{ $totalDevices }}</h3>
             </div>
-            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-gray-400 dark:text-slate-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center justify-between gap-2">
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider truncate">Perangkat Aktif</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ $connectedCount }}</h3>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Terhubung</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1.5 tabular-nums">{{ $connectedCount }}</h3>
             </div>
-            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-emerald-500/70 dark:text-emerald-500/50 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
         </div>
 
-        <div class="col-span-2 md:col-span-1 bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center justify-between gap-2">
+        <div class="col-span-2 md:col-span-1 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider truncate">Perlu Scan / Putus</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">{{ $pendingCount }}</h3>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Perlu Scan / Putus</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1.5 tabular-nums">{{ $pendingCount }}</h3>
             </div>
-            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-amber-500/70 dark:text-amber-500/50 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+            </svg>
         </div>
     </div>
 
-    <!-- FILTER & SEARCH BAR -->
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4 sm:space-y-5">
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-gray-200/80 dark:border-slate-800 p-4 sm:p-6 space-y-4 sm:space-y-5">
         <form method="GET" action="{{ route('devices.index') }}" class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="relative flex-1 max-w-md">
                 <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -248,12 +238,10 @@ return [$d->id => [
             </div>
         </form>
 
-        <!-- GRID KARTU PERANGKAT -->
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
             @forelse($devices as $device)
-            <div class="rounded-2xl border {{ $device->status === 'scan_required' ? 'border-amber-200 dark:border-amber-900/60' : ($device->status === 'disconnected' ? 'border-rose-200 dark:border-rose-900/60' : 'border-gray-100 dark:border-slate-800') }} bg-gray-50/50 dark:bg-slate-950/60 p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div class="rounded-xl border {{ $device->status === 'scan_required' ? 'border-amber-200 dark:border-amber-900/60' : ($device->status === 'disconnected' ? 'border-rose-200 dark:border-rose-900/60' : 'border-gray-200/80 dark:border-slate-800') }} bg-gray-50/50 dark:bg-slate-950/60 p-4 sm:p-5 flex flex-col justify-between gap-4">
                 <div class="space-y-4">
-                    <!-- Header Kartu -->
                     <div class="flex items-start justify-between gap-2 pb-3 border-b border-gray-100 dark:border-slate-800">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-10 h-10 rounded-xl {{ $device->status === 'connected' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400' : ($device->status === 'scan_required' ? 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400' : 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400') }} flex items-center justify-center font-bold text-xs shrink-0">
@@ -284,7 +272,6 @@ return [$d->id => [
                         @endif
                     </div>
 
-                    <!-- Info Session -->
                     <div class="space-y-1.5 text-xs text-gray-500 dark:text-gray-400">
                         <div class="flex items-center justify-between gap-2">
                             <span>Session ID</span>
@@ -301,7 +288,6 @@ return [$d->id => [
                     </div>
 
                     @if($device->status !== 'connected')
-                    <!-- AREA QR CODE -->
                     <div class="bg-white dark:bg-slate-900 border border-dashed border-gray-200 dark:border-slate-700 rounded-xl p-4 flex flex-col items-center justify-center space-y-2.5">
                         @php
                         $qrMeta = $liveQrMap[$device->id];
@@ -333,7 +319,6 @@ return [$d->id => [
                     @endif
                 </div>
 
-                <!-- TOMBOL AKSI KARTU -->
                 <div class="flex flex-wrap items-center justify-end gap-1.5 pt-3 border-t border-gray-100 dark:border-slate-800">
                     @if($device->status === 'connected')
                     <form action="{{ route('devices.checkStatus', $device) }}" method="POST"
@@ -341,21 +326,21 @@ return [$d->id => [
                         class="inline-flex m-0">
                         @csrf
                         <button type="submit" :disabled="submitting"
-                            class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 disabled:opacity-60 transition active:scale-95 focus:outline-none">
+                            class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-60 transition active:scale-95 focus:outline-none">
                             Status
                         </button>
                     </form>
 
                     <button type="button"
-                        @click="editData = { id: {{ $device->id }}, name: @js($device->name), phone_number: @js($device->phone_number ?? '') }; showEditModal = true"
-                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition active:scale-95 focus:outline-none">
+                        @click="editData = { id: {{ $device->id }}, name: @js($device->name), phone_number: @js($device->phone_number ?? ''), status: @js($device->status) }; showEditModal = true"
+                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                         Edit
                     </button>
 
                     <button type="button"
                         @click="disconnectData = { id: {{ $device->id }}, name: @js($device->name) }; showDisconnectModal = true"
                         class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition active:scale-95 focus:outline-none">
-                        Disconnect
+                        Putuskan
                     </button>
                     @else
                     <form action="{{ route('devices.checkStatus', $device) }}" method="POST"
@@ -363,7 +348,7 @@ return [$d->id => [
                         class="inline-flex m-0">
                         @csrf
                         <button type="submit" :disabled="submitting"
-                            class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 disabled:opacity-60 transition active:scale-95 focus:outline-none">
+                            class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-60 transition active:scale-95 focus:outline-none">
                             Status
                         </button>
                     </form>
@@ -387,8 +372,8 @@ return [$d->id => [
                     </button>
 
                     <button type="button"
-                        @click="editData = { id: {{ $device->id }}, name: @js($device->name), phone_number: @js($device->phone_number ?? '') }; showEditModal = true"
-                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition active:scale-95 focus:outline-none">
+                        @click="editData = { id: {{ $device->id }}, name: @js($device->name), phone_number: @js($device->phone_number ?? ''), status: @js($device->status) }; showEditModal = true"
+                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                         Edit
                     </button>
                     @endif
@@ -408,7 +393,6 @@ return [$d->id => [
         </div>
     </div>
 
-    <!-- MODAL TAMBAH PERANGKAT -->
     <div x-show="showAddModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"
@@ -441,7 +425,7 @@ return [$d->id => [
                 @csrf
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Nama Perangkat</label>
-                    <input type="text" name="name" required placeholder="Contoh: Costumer Service"
+                    <input type="text" name="name" required placeholder="Contoh: Admin Penjualan"
                         class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
                 </div>
                 <div>
@@ -464,7 +448,6 @@ return [$d->id => [
         </div>
     </div>
 
-    <!-- MODAL EDIT PERANGKAT -->
     <div x-show="showEditModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"
@@ -504,7 +487,13 @@ return [$d->id => [
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Nomor WhatsApp</label>
                     <input type="text" name="phone_number" x-model="editData.phone_number" placeholder="Contoh: 081234567890"
+                        :readonly="editData.status === 'connected' && Boolean(editData.phone_number)"
+                        :class="(editData.status === 'connected' && Boolean(editData.phone_number)) ? 'opacity-70 cursor-not-allowed' : ''"
                         class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                    <p x-show="editData.status === 'connected' && Boolean(editData.phone_number)" style="display: none;"
+                        class="text-[11px] text-gray-400 mt-1">
+                        Putuskan sesi terlebih dahulu jika ingin mengubah nomor WhatsApp.
+                    </p>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="showEditModal = false"
@@ -520,7 +509,6 @@ return [$d->id => [
         </div>
     </div>
 
-    <!-- MODAL HUBUNGKAN PERANGKAT -->
     <div x-show="showConnectModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"
@@ -573,7 +561,6 @@ return [$d->id => [
         </div>
     </div>
 
-    <!-- MODAL KONFIRMASI DISCONNECT (KHAS AERO) -->
     <div x-show="showDisconnectModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"
@@ -623,13 +610,12 @@ return [$d->id => [
                 </button>
                 <button type="submit" :disabled="submitting"
                     class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-xs font-semibold transition active:scale-95 focus:outline-none">
-                    <span x-text="submitting ? 'Memutuskan...' : 'Disconnect'"></span>
+                    <span x-text="submitting ? 'Memutuskan...' : 'Putuskan'"></span>
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- MODAL KONFIRMASI HAPUS PERANGKAT (KHAS AERO) -->
     <div x-show="showDeleteModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"
@@ -690,7 +676,6 @@ return [$d->id => [
         </div>
     </div>
 
-    <!-- MODAL ZOOM QR CODE (KHAS AERO) -->
     <div x-show="showQrModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"

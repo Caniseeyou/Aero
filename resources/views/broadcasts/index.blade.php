@@ -101,6 +101,14 @@
                  return true;
              }
          },
+         statusText(status) {
+             if (status === 'completed') return 'Selesai';
+             if (status === 'sending') return 'Mengirim';
+             if (status === 'pending') return 'Antrean';
+             if (status === 'draft') return 'Draft';
+             if (status === 'failed') return 'Gagal';
+             return status ? status.charAt(0).toUpperCase() + status.slice(1) : '-';
+         },
          statusBadgeClass(status, isMobile = false) {
              const pad = isMobile ? 'text-[11px] px-2 py-0.5' : 'text-xs px-2.5 py-1';
              if (status === 'sending') {
@@ -124,8 +132,13 @@
              }
              this.isPolling = true;
              try {
-                 const ids = Object.keys(this.liveBroadcasts).join(',');
-                 const url = @js(route('broadcasts.liveStatus')) + (ids ? '?ids=' + encodeURIComponent(ids) : '');
+                 const ids = Object.keys(this.liveBroadcasts)
+                     .filter(id => ['pending', 'sending'].includes(this.liveBroadcasts[id]?.status))
+                     .join(',');
+                 if (!ids) {
+                     return;
+                 }
+                 const url = @js(route('broadcasts.liveStatus')) + '?ids=' + encodeURIComponent(ids);
                  const res = await fetch(url, {
                      headers: { 'Accept': 'application/json' }
                  });
@@ -157,7 +170,6 @@
     </div>
 
     <div class="space-y-4 sm:space-y-5">
-        <!-- BUTTON ACTION ATAS -->
         <div class="flex items-center justify-end">
             <a href="{{ route('broadcasts.create') }}"
                 class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition active:scale-[0.98] flex items-center justify-center gap-2 shadow-sm">
@@ -168,10 +180,8 @@
             </a>
         </div>
 
-        <!-- TABEL RIWAYAT CAMPAIGN -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-gray-200/80 dark:border-slate-800 p-4 sm:p-6 space-y-4">
 
-            <!-- SEARCH & FILTER BAR -->
             <form method="GET" action="{{ route('broadcasts.index') }}" class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="relative flex-1 max-w-md">
                     <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -185,11 +195,11 @@
                     <select name="status" onchange="this.form.submit()"
                         class="pl-4 pr-10 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-gray-600 dark:text-gray-200 focus:border-emerald-500 focus:ring-emerald-500">
                         <option value="">Semua Status</option>
-                        <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Completed</option>
-                        <option value="sending" {{ request('status') === 'sending' ? 'selected' : '' }}>Sending</option>
-                        <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
+                        <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
+                        <option value="sending" {{ request('status') === 'sending' ? 'selected' : '' }}>Mengirim</option>
+                        <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Antrean</option>
                         <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
-                        <option value="failed" {{ request('status') === 'failed' ? 'selected' : '' }}>Failed</option>
+                        <option value="failed" {{ request('status') === 'failed' ? 'selected' : '' }}>Gagal</option>
                     </select>
 
                     <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition active:scale-95 focus:outline-none">
@@ -204,20 +214,27 @@
                 </div>
             </form>
 
-            <!-- TAMPILAN KARTU KHUSUS ANDROID / MOBILE -->
             <div class="md:hidden space-y-3">
                 @forelse($broadcasts as $broadcast)
                 @php
                 $percent = $broadcast->total_recipients > 0
                 ? round(($broadcast->sent_count / $broadcast->total_recipients) * 100)
                 : 0;
+                $statusTextId = match($broadcast->status) {
+                    'completed' => 'Selesai',
+                    'sending' => 'Mengirim',
+                    'pending' => 'Antrean',
+                    'draft' => 'Draft',
+                    'failed' => 'Gagal',
+                    default => ucfirst($broadcast->status),
+                };
                 @endphp
                 <div class="rounded-xl border border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-950/60 p-3.5 space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
                             <h4 class="text-sm font-bold text-gray-800 dark:text-gray-100 truncate">{{ $broadcast->name }}</h4>
                             <p class="text-[11px] text-gray-400 mt-0.5 truncate">
-                                {{ $broadcast->device->name ?? 'Device Dihapus' }}
+                                {{ $broadcast->device->name ?? 'Perangkat Dihapus' }}
                             </p>
                         </div>
                         <span :class="statusBadgeClass(liveBroadcasts[{{ $broadcast->id }}]?.status ?? @js($broadcast->status), true)"
@@ -231,11 +248,10 @@
                             <span x-show="(liveBroadcasts[{{ $broadcast->id }}]?.status ?? @js($broadcast->status)) === 'sending'"
                                 @if($broadcast->status !== 'sending') style="display: none;" @endif
                                 class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                            <span x-text="liveBroadcasts[{{ $broadcast->id }}]?.status_label ?? @js(ucfirst($broadcast->status))">{{ ucfirst($broadcast->status) }}</span>
+                            <span x-text="statusText(liveBroadcasts[{{ $broadcast->id }}]?.status ?? @js($broadcast->status))">{{ $statusTextId }}</span>
                         </span>
                     </div>
 
-                    <!-- Target & Lampiran -->
                     <div class="flex flex-wrap items-center gap-1">
                         @foreach($broadcast->groups as $grp)
                         <span class="inline-block whitespace-nowrap bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 text-[11px] px-2 py-0.5 rounded-full font-medium border border-purple-100 dark:border-purple-800">{{ $grp->name }}</span>
@@ -253,7 +269,6 @@
                         @endif
                     </div>
 
-                    <!-- Progress -->
                     <div>
                         <div class="w-full bg-gray-200 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
                             <div class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500"
@@ -266,7 +281,6 @@
                         </div>
                     </div>
 
-                    <!-- Tombol Aksi Mobile -->
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100 dark:border-slate-800">
                         <span class="text-[11px] text-gray-400"
                             x-text="liveBroadcasts[{{ $broadcast->id }}]?.created_human ?? @js($broadcast->created_at ? $broadcast->created_at->diffForHumans() : '-')">
@@ -276,7 +290,7 @@
                         <div class="flex items-center gap-1.5 ml-auto">
                             <button type="button"
                                 @click="openDetail({{ $broadcast->id }})"
-                                class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition active:scale-95 focus:outline-none">
+                                class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                                 Detail Log
                             </button>
 
@@ -288,7 +302,7 @@
                                 class="inline-flex m-0">
                                 @csrf
                                 <button type="submit" :disabled="submitting"
-                                    class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 disabled:opacity-60 transition active:scale-95 focus:outline-none">
+                                    class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 disabled:opacity-60 transition active:scale-95 focus:outline-none">
                                     <span x-text="submitting ? 'Mengirim...' : 'Kirim'">Kirim</span>
                                 </button>
                             </form>
@@ -296,13 +310,13 @@
 
                             @if(in_array($broadcast->status, ['completed', 'failed']))
                             <a href="{{ route('broadcasts.duplicate', $broadcast) }}"
-                                class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition active:scale-95 focus:outline-none">
+                                class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                                 Ulangi
                             </a>
                             @else
                             <template x-if="['completed', 'failed'].includes(liveBroadcasts[{{ $broadcast->id }}]?.status)">
                                 <a href="{{ route('broadcasts.duplicate', $broadcast) }}"
-                                    class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition active:scale-95 focus:outline-none">
+                                    class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                                     Ulangi
                                 </a>
                             </template>
@@ -323,13 +337,12 @@
                 @endforelse
             </div>
 
-            <!-- TABEL DATA DESKTOP -->
             <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-sm text-gray-600 dark:text-gray-300">
                     <thead class="bg-gray-50 dark:bg-slate-950 text-gray-700 dark:text-gray-300 uppercase font-semibold text-xs border-b border-gray-100 dark:border-slate-800">
                         <tr class="whitespace-nowrap">
                             <th class="py-3.5 px-4">Nama Campaign</th>
-                            <th class="py-3.5 px-4">Pengirim / Device</th>
+                            <th class="py-3.5 px-4">Perangkat</th>
                             <th class="py-3.5 px-4">Target Penerima</th>
                             <th class="py-3.5 px-4">Progress Pengiriman</th>
                             <th class="py-3.5 px-4">Status</th>
@@ -343,6 +356,14 @@
                         $percent = $broadcast->total_recipients > 0
                         ? round(($broadcast->sent_count / $broadcast->total_recipients) * 100)
                         : 0;
+                        $statusTextId = match($broadcast->status) {
+                            'completed' => 'Selesai',
+                            'sending' => 'Mengirim',
+                            'pending' => 'Antrean',
+                            'draft' => 'Draft',
+                            'failed' => 'Gagal',
+                            default => ucfirst($broadcast->status),
+                        };
                         @endphp
                         <tr class="hover:bg-gray-50/50 dark:hover:bg-slate-800/40 transition">
                             <td class="py-4 px-4 font-semibold text-gray-800 dark:text-gray-100 whitespace-nowrap">
@@ -352,8 +373,8 @@
                                 @endif
                             </td>
                             <td class="py-4 px-4 text-xs whitespace-nowrap">
-                                <span class="font-medium text-gray-700 dark:text-gray-200 block">{{ $broadcast->device->name ?? 'Device Dihapus' }}</span>
-                                <span class="text-gray-400">{{ $broadcast->device->phone_number ?? '-' }}</span>
+                                <span class="font-medium text-gray-700 dark:text-gray-200 block">{{ $broadcast->device->name ?? 'Perangkat Dihapus' }}</span>
+                                <span class="text-gray-400">{{ $broadcast->device->phone_number ? '+' . $broadcast->device->phone_number : '-' }}</span>
                             </td>
                             <td class="py-4 px-4">
                                 <div class="flex flex-wrap gap-1">
@@ -399,7 +420,7 @@
                                     <span x-show="(liveBroadcasts[{{ $broadcast->id }}]?.status ?? @js($broadcast->status)) === 'sending'"
                                         @if($broadcast->status !== 'sending') style="display: none;" @endif
                                         class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                                    <span x-text="liveBroadcasts[{{ $broadcast->id }}]?.status_label ?? @js(ucfirst($broadcast->status))">{{ ucfirst($broadcast->status) }}</span>
+                                    <span x-text="statusText(liveBroadcasts[{{ $broadcast->id }}]?.status ?? @js($broadcast->status))">{{ $statusTextId }}</span>
                                 </span>
                             </td>
                             <td class="py-4 px-4 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap"
@@ -410,7 +431,7 @@
                                 <div class="flex items-center justify-center gap-1.5">
                                     <button type="button"
                                         @click="openDetail({{ $broadcast->id }})"
-                                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition active:scale-95 focus:outline-none">
+                                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                                         Detail Log
                                     </button>
 
@@ -422,7 +443,7 @@
                                         class="inline-flex m-0">
                                         @csrf
                                         <button type="submit" :disabled="submitting"
-                                            class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 disabled:opacity-60 transition active:scale-95 focus:outline-none">
+                                            class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 disabled:opacity-60 transition active:scale-95 focus:outline-none">
                                             <span x-text="submitting ? 'Mengirim...' : 'Kirim'">Kirim</span>
                                         </button>
                                     </form>
@@ -430,13 +451,13 @@
 
                                     @if(in_array($broadcast->status, ['completed', 'failed']))
                                     <a href="{{ route('broadcasts.duplicate', $broadcast) }}"
-                                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition active:scale-95 focus:outline-none">
+                                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                                         Ulangi
                                     </a>
                                     @else
                                     <template x-if="['completed', 'failed'].includes(liveBroadcasts[{{ $broadcast->id }}]?.status)">
                                         <a href="{{ route('broadcasts.duplicate', $broadcast) }}"
-                                            class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition active:scale-95 focus:outline-none">
+                                            class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                                             Ulangi
                                         </a>
                                     </template>
@@ -462,7 +483,6 @@
             </div>
         </div>
 
-        <!-- MODAL DETAIL CAMPAIGN & LOG PENGIRIMAN -->
         <div x-show="showDetailModal"
             x-transition:enter="ease-out duration-300"
             x-transition:leave="ease-in duration-200"
@@ -493,18 +513,16 @@
                     <div class="text-xs text-gray-500 dark:text-gray-400 space-y-0.5">
                         <p x-text="detail.device"></p>
                         <p x-text="detail.created_at"></p>
-                        <p>Status: <strong class="text-emerald-600 dark:text-emerald-400" x-text="detail.status_label || detail.status"></strong></p>
+                        <p>Status: <strong class="text-emerald-600 dark:text-emerald-400" x-text="statusText(detail.status)"></strong></p>
                     </div>
                 </div>
 
                 <div class="overflow-y-auto space-y-4 pr-1">
-                    <!-- Isi Pesan -->
                     <div>
                         <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-1">Isi Pesan</p>
                         <div class="bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl p-3 text-xs text-gray-700 dark:text-gray-200 whitespace-pre-line break-words [overflow-wrap:anywhere]" x-text="detail.message"></div>
                     </div>
 
-                    <!-- Lampiran -->
                     <template x-if="detail.attachments && detail.attachments.length > 0">
                         <div>
                             <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-1.5">Lampiran File</p>
@@ -520,7 +538,6 @@
                         </div>
                     </template>
 
-                    <!-- Log Per Nomor Penerima -->
                     <div>
                         <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-1.5">Log Pengiriman</p>
                         <div class="border border-gray-100 dark:border-slate-800 rounded-xl overflow-x-auto">
@@ -540,7 +557,7 @@
                                             <td class="py-2 px-3 font-mono" x-text="'+' + log.phone"></td>
                                             <td class="py-2 px-3">
                                                 <span :class="log.status === 'sent' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'"
-                                                    class="font-semibold capitalize" x-text="log.status"></span>
+                                                    class="font-semibold" x-text="log.status === 'sent' ? 'Terkirim' : 'Gagal'"></span>
                                                 <p x-show="log.error" class="text-[10px] text-rose-500" x-text="log.error"></p>
                                             </td>
                                             <td class="py-2 px-3 text-gray-400" x-text="log.sent_at"></td>
@@ -566,7 +583,6 @@
             </div>
         </div>
 
-        <!-- MODAL KONFIRMASI HAPUS CAMPAIGN (KHAS AERO) -->
         <div x-show="showDeleteModal"
             x-transition:enter="ease-out duration-300"
             x-transition:leave="ease-in duration-200"

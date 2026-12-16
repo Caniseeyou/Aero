@@ -95,7 +95,7 @@ class DeviceController extends Controller
 
             return redirect()->route('devices.index')->with(
                 'info',
-                "Perangkat {$validated['name']} disimpan (Terputus). Mode single-sesi hanya mendukung 1 perangkat aktif yang saat ini dipakai {$coreOwner->name}."
+                "Perangkat {$validated['name']} disimpan (Terputus). Mode single-sesi hanya mendukung 1 perangkat aktif yang saat ini dipakai {$this->coreOwnerLabel($coreOwner)}."
             );
         }
 
@@ -161,6 +161,12 @@ class DeviceController extends Controller
                 ->withInput();
         }
 
+        if ($device->status === 'connected' && !empty($device->phone_number) && $phone !== $device->phone_number) {
+            return back()
+                ->withErrors(['phone_number' => 'Nomor WhatsApp perangkat yang sedang terhubung tidak dapat diubah. Putuskan sesi terlebih dahulu jika ingin mengganti nomor.'])
+                ->withInput();
+        }
+
         $device->update([
             'name' => $validated['name'],
             'phone_number' => $phone,
@@ -193,8 +199,13 @@ class DeviceController extends Controller
                 'qr_code' => $this->generateQrPayload($device->session_id),
             ]);
 
+            $ownerDesc = $this->coreOwnerLabel($coreOwner);
+            $disconnectHint = (int) $coreOwner->user_id === (int) Auth::id()
+                ? " Putuskan {$coreOwner->name} terlebih dahulu."
+                : '';
+
             return back()
-                ->withErrors(['phone_number' => "Mode single-sesi hanya mendukung 1 perangkat aktif (saat ini dipakai {$coreOwner->name}). Putuskan {$coreOwner->name} terlebih dahulu."])
+                ->withErrors(['phone_number' => "Mode single-sesi hanya mendukung 1 perangkat aktif (saat ini dipakai {$ownerDesc}).{$disconnectHint}"])
                 ->withInput();
         }
 
@@ -248,9 +259,14 @@ class DeviceController extends Controller
                 'qr_code' => $this->generateQrPayload($device->session_id),
             ]);
 
+            $ownerDesc = $this->coreOwnerLabel($coreOwner);
+            $disconnectHint = (int) $coreOwner->user_id === (int) Auth::id()
+                ? " Putuskan {$coreOwner->name} terlebih dahulu untuk menghubungkan perangkat lain."
+                : '';
+
             return redirect()->route('devices.index')->with(
                 'info',
-                "Mode single-sesi hanya mendukung 1 perangkat aktif (saat ini dipakai {$coreOwner->name}). Putuskan {$coreOwner->name} terlebih dahulu untuk menghubungkan perangkat lain."
+                "Mode single-sesi hanya mendukung 1 perangkat aktif (saat ini dipakai {$ownerDesc}).{$disconnectHint}"
             );
         }
 
@@ -296,7 +312,7 @@ class DeviceController extends Controller
 
             return redirect()->route('devices.index')->with(
                 'info',
-                "Sesi WhatsApp aktif sedang digunakan oleh {$coreOwner->name}. {$device->name} tetap berstatus Terputus."
+                "Sesi WhatsApp aktif sedang digunakan oleh {$this->coreOwnerLabel($coreOwner)}. {$device->name} tetap berstatus Terputus."
             );
         }
 
@@ -346,7 +362,7 @@ class DeviceController extends Controller
                 'waha_offline' => false,
                 'status' => $device->status,
                 'phone_number' => $device->phone_number,
-                'message' => "Sesi WhatsApp aktif sedang dipakai oleh {$coreOwner->name}.",
+                'message' => "Sesi WhatsApp aktif sedang dipakai oleh {$this->coreOwnerLabel($coreOwner)}.",
                 ...$this->qrUrlsFor($device),
             ]);
         }
@@ -487,6 +503,13 @@ class DeviceController extends Controller
         return Device::where('status', 'connected')
             ->when($excludeDevice !== null, fn ($q) => $q->where('id', '!=', $excludeDevice->id))
             ->first();
+    }
+
+    private function coreOwnerLabel(Device $coreOwner): string
+    {
+        return (int) $coreOwner->user_id === (int) Auth::id()
+            ? $coreOwner->name
+            : 'perangkat pengguna lain';
     }
 
     private function phoneBelongsToOtherDevice(?string $phone, Device $device): bool

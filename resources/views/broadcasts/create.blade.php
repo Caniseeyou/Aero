@@ -27,7 +27,6 @@
         })->values()->all();
     @endphp
 
-    <!-- GRID LAYOUT (FORM + PREVIEW) -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6"
         x-data="{
       searchContact: '',
@@ -139,15 +138,13 @@
       }
   }">
 
-        <!-- KOLOM KIRI: FORMULIR INPUT (2 KOLOM) -->
         <form action="{{ route('broadcasts.store') }}" method="POST" enctype="multipart/form-data"
             x-data="{ submitting: false, submitAction: '' }"
             @submit="setTimeout(() => submitting = true, 0)"
-            class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-4 sm:p-6">
+            class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl border border-gray-200/80 dark:border-slate-800 p-4 sm:p-6">
             @csrf
             <div class="space-y-5">
 
-                <!-- Pesan Error Validasi -->
                 @if ($errors->any())
                 <div class="bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-4 py-3 rounded-xl text-sm space-y-1">
                     <p class="font-semibold">Terjadi kesalahan pada input Anda:</p>
@@ -159,13 +156,11 @@
                 </div>
                 @endif
 
-                <!-- Nama Campaign -->
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Nama Campaign</label>
-                    <input type="text" value="{{ old('name', $duplicate ? $duplicate->name . ' (Ulang)' : '') }}" name="name" required placeholder="Contoh: Promo Diskon Akhir Bulan" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 dark:placeholder-gray-500 text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                    <input type="text" value="{{ old('name', $duplicate ? $duplicate->name . ' (Ulang)' : '') }}" name="name" required placeholder="Contoh: Info Jadwal Pengiriman" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 dark:placeholder-gray-500 text-sm focus:border-emerald-500 focus:ring-emerald-500">
                 </div>
 
-                <!-- Pilih Perangkat -->
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Perangkat Pengirim</label>
                     <select name="device_id" required class="w-full pl-4 pr-10 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-gray-700 dark:text-gray-100 focus:border-emerald-500 focus:ring-emerald-500">
@@ -185,9 +180,7 @@
                     </select>
                 </div>
 
-                <!-- Pilih Target Penerima (Bisa Banyak Grup & Banyak Kontak) -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Multi-Pilih Grup -->
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-1">
                             <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Target Grup</label>
@@ -216,7 +209,6 @@
                         </div>
                     </div>
 
-                    <!-- Multi-Pilih Kontak Individu + Search -->
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-1">
                             <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Target Kontak</label>
@@ -261,7 +253,6 @@
                     </div>
                 </div>
 
-                <!-- Isi Pesan WhatsApp -->
                 <div>
                     <div class="flex items-center justify-between mb-1">
                         <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Isi Pesan</label>
@@ -270,7 +261,6 @@
                     <textarea name="message" required x-model="message" rows="6" placeholder="Ketik pesan..." class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 dark:placeholder-gray-500 text-sm focus:border-emerald-500 focus:ring-emerald-500"></textarea>
                 </div>
 
-                <!-- Upload Multi-File Apapun -->
                 <div>
                     <div class="flex items-center justify-between mb-1">
                         <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Lampiran File (Opsional)</label>
@@ -300,10 +290,8 @@
                     </div>
                     @endif
 
-                    <!-- Input Multi-File Tersembunyi (Semua Format) -->
                     <input type="file" name="attachments[]" x-ref="fileInput" @change="handleFiles($event)" multiple class="hidden">
 
-                    <!-- Area Klik Tambah File -->
                     <div @click="$refs.fileInput.click()"
                         class="border-2 border-dashed border-gray-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 dark:bg-slate-950/50 rounded-xl p-4 text-center cursor-pointer transition">
                         <svg class="w-8 h-8 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -313,16 +301,13 @@
                         <p class="text-[10px] text-gray-400 mt-1">Mendukung semua jenis file: Gambar, Video, Audio, Dokumen, ZIP, dll (Maks. 10 file, 20MB/file)</p>
                     </div>
 
-                    <!-- Daftar Preview File yang Dipilih -->
                     <div x-show="attachments.length > 0" style="display: none;" class="mt-3 space-y-2 max-h-52 overflow-y-auto pr-1">
                         <template x-for="(item, index) in attachments" :key="index">
                             <div class="border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-950 rounded-xl p-2.5 flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <!-- Thumbnail Gambar -->
                                     <template x-if="item.isImage && item.previewUrl">
                                         <img :src="item.previewUrl" alt="Preview" class="w-11 h-11 rounded-lg object-cover border border-gray-200 dark:border-slate-700 shrink-0">
                                     </template>
-                                    <!-- Badge Video / Dokumen / File Lain -->
                                     <template x-if="!item.isImage">
                                         <div class="w-11 h-11 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center font-bold text-[10px] shrink-0" x-text="item.ext"></div>
                                     </template>
@@ -347,7 +332,6 @@
                     </div>
                 </div>
 
-                <!-- Jeda Pengiriman (Anti-Ban) -->
                 <div :class="Number(delaySeconds) >= 60
                         ? 'bg-emerald-50/50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50'
                         : (Number(delaySeconds) >= 20
@@ -363,10 +347,10 @@
                                    ? 'text-amber-700 dark:text-amber-400'
                                    : 'text-rose-700 dark:text-rose-400')"
                             x-text="Number(delaySeconds) >= 60
-                               ? 'Aman dari deteksi spam oleh sistem WhatsApp.'
+                               ? 'Jeda aman untuk pengiriman rutin.'
                                : (Number(delaySeconds) >= 20
-                                   ? 'Kecepatan sedang, gunakan untuk kontak terbatas.'
-                                   : 'Berisiko tinggi terdeteksi spam oleh sistem WhatsApp.')">
+                                   ? 'Jeda sedang, cocok untuk daftar kontak terbatas.'
+                                   : 'Jeda terlalu singkat, berisiko dibatasi WhatsApp.')">
                         </p>
                     </div>
 
@@ -377,19 +361,16 @@
                                     ? 'border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 focus:border-amber-500 focus:ring-amber-500'
                                     : 'border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 focus:border-rose-500 focus:ring-rose-500')"
                         class="pl-3 pr-9 py-1.5 rounded-lg border text-xs font-semibold bg-white dark:bg-slate-900 transition-colors duration-200">
-                        <!-- Zona Hijau (1 Menit - 10 Menit) -->
                         <option value="600" class="text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-900">10 Menit</option>
                         <option value="480" class="text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-900">8 Menit</option>
                         <option value="300" class="text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-900">5 Menit</option>
                         <option value="180" class="text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-900">3 Menit</option>
                         <option value="60" class="text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-900">1 Menit</option>
 
-                        <!-- Zona Kuning (20 Detik - 30 Detik) -->
                         <option value="30" class="text-amber-700 dark:text-amber-300 bg-white dark:bg-slate-900">30 Detik</option>
                         <option value="25" class="text-amber-700 dark:text-amber-300 bg-white dark:bg-slate-900">25 Detik</option>
                         <option value="20" class="text-amber-700 dark:text-amber-300 bg-white dark:bg-slate-900">20 Detik</option>
 
-                        <!-- Zona Merah (1 Detik - 15 Detik) -->
                         <option value="15" class="text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-900">15 Detik</option>
                         <option value="10" class="text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-900">10 Detik</option>
                         <option value="5" class="text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-900">5 Detik</option>
@@ -398,7 +379,6 @@
                     </select>
                 </div>
 
-                <!-- Button Submit -->
                 <div class="pt-2 flex justify-end gap-3">
                     <button type="submit" name="action" value="draft" @click="submitAction = 'draft'" :disabled="submitting"
                         class="px-5 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800 disabled:opacity-60 transition active:scale-95">
@@ -415,28 +395,23 @@
             </div>
         </form>
 
-        <!-- Pratinjau -->
         <div class="space-y-4 lg:sticky lg:top-24 self-start">
             <h4 class="text-sm font-bold text-gray-700 dark:text-gray-300">Pratinjau</h4>
 
-            <!-- Mockup HP / Balon Chat -->
             <div class="bg-slate-900 rounded-3xl p-3 sm:p-4 shadow-xl border-4 border-slate-800">
-                <!-- Header HP Mockup -->
                 <div class="bg-emerald-800 text-white px-4 py-3 rounded-t-2xl flex items-center gap-3">
                     <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold text-xs">
                         WA
                     </div>
                     <div>
                         <h5 class="text-xs font-bold leading-tight">Pratinjau Penerima</h5>
-                        <span class="text-[10px] text-emerald-200">Online</span>
+                        <span class="text-[10px] text-emerald-200">WhatsApp</span>
                     </div>
                 </div>
 
-                <!-- Area Body Chat (Tinggi Tetap + Bisa di-Scroll) -->
                 <div class="bg-[#0b141a] p-3 sm:p-4 rounded-b-2xl h-[360px] lg:h-[520px] overflow-y-auto">
                     <div class="min-h-full flex flex-col justify-end space-y-2">
 
-                        <!-- 1. Album Media Foto & Video (Grid 2 Kolom seperti WA) -->
                         <template x-if="getMedia().length > 0">
                             <div class="bg-[#005c4b] text-white p-1.5 rounded-2xl rounded-tr-none text-xs self-end shadow-md space-y-1"
                                 :class="getMedia().length === 1 ? 'max-w-[85%]' : 'w-[75%] max-w-[240px]'">
@@ -446,21 +421,18 @@
                                         <div @click="openLightbox(idx)"
                                             class="relative overflow-hidden rounded-lg cursor-pointer group bg-black">
 
-                                            <!-- Jika Foto -->
                                             <template x-if="media.isImage">
                                                 <img :src="media.previewUrl" alt="Preview WA"
                                                     :class="getMedia().length === 1 ? 'w-full h-auto max-h-64 object-contain bg-black/20' : 'w-full aspect-square object-cover'"
                                                     class="transition duration-200 group-hover:brightness-90">
                                             </template>
 
-                                            <!-- Jika Video (Tampil Thumbnail + Ikon Play) -->
                                             <template x-if="media.isVideo">
                                                 <div class="relative w-full h-full">
                                                     <video :src="media.previewUrl" muted playsinline preload="metadata"
                                                         :class="getMedia().length === 1 ? 'w-full h-auto max-h-64 object-contain bg-black' : 'w-full aspect-square object-cover bg-black'"
                                                         class="transition duration-200 group-hover:brightness-75"></video>
 
-                                                    <!-- Ikon Play di Tengah -->
                                                     <div x-show="!(idx === 3 && getMedia().length > 4)"
                                                         class="absolute inset-0 flex items-center justify-center pointer-events-none">
                                                         <div class="w-10 h-10 rounded-full bg-black/60 border border-white/30 flex items-center justify-center text-white shadow-lg">
@@ -472,7 +444,6 @@
                                                 </div>
                                             </template>
 
-                                            <!-- Overlay +N jika total foto & video lebih dari 4 -->
                                             <div x-show="idx === 3 && getMedia().length > 4"
                                                 class="absolute inset-0 bg-black/60 flex items-center justify-center text-white font-bold text-base"
                                                 x-text="'+' + (getMedia().length - 4)">
@@ -490,7 +461,6 @@
                             </div>
                         </template>
 
-                        <!-- 2. Dokumen / File Lainnya -->
                         <template x-for="(item, index) in attachments.filter(a => !a.isImage && !a.isVideo)" :key="'doc-' + index">
                             <div class="bg-[#005c4b] text-white p-2 rounded-2xl rounded-tr-none text-xs max-w-[85%] self-end shadow-md space-y-1">
                                 <div class="bg-black/20 rounded-lg p-2 flex items-center gap-2.5">
@@ -510,10 +480,9 @@
                             </div>
                         </template>
 
-                        <!-- 3. Balon Chat Teks WhatsApp -->
                         <div class="bg-[#005c4b] text-white p-2.5 rounded-2xl rounded-tr-none text-xs space-y-1.5 max-w-[85%] self-end shadow-md">
                             <p class="leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere] px-0.5"
-                                x-text="message.replaceAll('{nama}', 'Budi Santoso') || 'Ketik pesan di formulir samping...'"></p>
+                                x-text="message.replaceAll('{nama}', 'Raka') || 'Ketik pesan di formulir samping...'"></p>
                             <div class="flex items-center justify-end gap-1 text-[9px] text-emerald-200">
                                 <span x-text="currentTime"></span>
                                 <svg class="w-3 h-3 text-sky-400" fill="currentColor" viewBox="0 0 24 24">
@@ -526,7 +495,6 @@
             </div>
         </div>
 
-        <!-- POP-UP LIGHTBOX PREVIEW FOTO & VIDEO PENUH -->
         <div x-show="lightboxOpen"
             x-transition:enter="transition ease-out duration-300"
             x-transition:enter-start="opacity-0"
@@ -541,7 +509,6 @@
             style="display: none;"
             class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
 
-            <!-- Tombol Tutup (X) -->
             <button type="button" @click="lightboxOpen = false"
                 class="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition"
                 title="Tutup (Esc)">
@@ -550,7 +517,6 @@
                 </svg>
             </button>
 
-            <!-- Tombol Sebelumnya -->
             <button type="button" x-show="getMedia().length > 1" @click="prevMedia()"
                 class="absolute left-3 sm:left-6 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2.5 rounded-full transition"
                 title="Media Sebelumnya">
@@ -559,7 +525,6 @@
                 </svg>
             </button>
 
-            <!-- Konten Foto / Video Penuh -->
             <div class="max-w-4xl w-full flex flex-col items-center gap-3 pointer-events-none">
                 <template x-if="lightboxOpen && getMedia()[lightboxIndex] && getMedia()[lightboxIndex].isImage">
                     <img :src="getMedia()[lightboxIndex].previewUrl"
@@ -583,7 +548,6 @@
                 </template>
             </div>
 
-            <!-- Tombol Berikutnya -->
             <button type="button" x-show="getMedia().length > 1" @click="nextMedia()"
                 class="absolute right-3 sm:right-6 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2.5 rounded-full transition"
                 title="Media Berikutnya">

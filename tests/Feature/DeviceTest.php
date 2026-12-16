@@ -44,13 +44,11 @@ class DeviceTest extends TestCase
             ->assertViewHas('pendingCount', 1)
             ->assertSee('WhatsApp Terhubung');
 
-        // Search pakai format lokal 08...
         $this->actingAs($user)->get('/devices?search=0812345')
             ->assertOk()
             ->assertSee('Perangkat Alpha')
             ->assertDontSee('Backup Marketing');
 
-        // Filter status
         $this->actingAs($user)->get('/devices?status=scan_required')
             ->assertOk()
             ->assertSee('Backup Marketing')
@@ -74,18 +72,15 @@ class DeviceTest extends TestCase
         $this->assertNotEmpty($device->session_id);
         $this->assertNotEmpty($device->qr_code);
 
-        // Nama duplikat ditolak
         $this->actingAs($user)->from('/devices')->post('/devices', [
             'name' => 'CS Cabang',
         ])->assertSessionHasErrors('name');
 
-        // Nomor duplikat format beda (awalan 8) ditolak
         $this->actingAs($user)->from('/devices')->post('/devices', [
             'name' => 'CS Lain',
             'phone_number' => '81909450956',
         ])->assertSessionHasErrors('phone_number');
 
-        // Nomor terlalu pendek ditolak
         $this->actingAs($user)->from('/devices')->post('/devices', [
             'name' => 'CS Pendek',
             'phone_number' => '123',
@@ -119,25 +114,20 @@ class DeviceTest extends TestCase
             'qr_code' => 'old-qr-token',
         ]);
 
-        // Saat belum ada device connected, header menampilkan WhatsApp Terputus
-        // Dan saat status scan_required, tombol manual Refresh QR / Scan Ulang tidak ditampilkan
         $this->actingAs($user)->get('/devices')
             ->assertOk()
             ->assertSee('WhatsApp Terputus')
             ->assertDontSee('Scan Ulang')
             ->assertDontSee('Refresh QR');
 
-        // Refresh QR memperbarui token
         $this->actingAs($user)->post("/devices/{$device->id}/refresh-qr")
             ->assertRedirect(route('devices.index'));
         $this->assertNotSame('old-qr-token', $device->fresh()->qr_code);
 
-        // Check status saat belum connected -> info
         $this->actingAs($user)->post("/devices/{$device->id}/check-status")
             ->assertRedirect(route('devices.index'))
             ->assertSessionHas('info');
 
-        // Connect perangkat
         $this->actingAs($user)->post("/devices/{$device->id}/connect", [
             'phone_number' => '81222333444',
         ])->assertRedirect(route('devices.index'))
@@ -149,25 +139,21 @@ class DeviceTest extends TestCase
         $this->assertNull($device->qr_code);
         $this->assertNotNull($device->last_active_at);
 
-        // Update perangkat saat connected tidak boleh mengosongkan nomor
         $this->actingAs($user)->from('/devices')->put("/devices/{$device->id}", [
             'name' => 'Operasional Baru',
             'phone_number' => '',
         ])->assertSessionHasErrors('phone_number');
 
-        // Update nama + nomor valid
         $this->actingAs($user)->put("/devices/{$device->id}", [
             'name' => 'Operasional Baru',
             'phone_number' => '+6281222333444',
         ])->assertRedirect(route('devices.index'));
         $this->assertSame('Operasional Baru', $device->fresh()->name);
 
-        // Check status saat connected -> success
         $this->actingAs($user)->post("/devices/{$device->id}/check-status")
             ->assertRedirect(route('devices.index'))
             ->assertSessionHas('success');
 
-        // Disconnect
         $this->actingAs($user)->post("/devices/{$device->id}/disconnect")
             ->assertRedirect(route('devices.index'))
             ->assertSessionHas('success');
@@ -176,7 +162,6 @@ class DeviceTest extends TestCase
         $this->assertSame('disconnected', $device->status);
         $this->assertNotEmpty($device->qr_code);
 
-        // Saat status disconnected, tombol Scan Ulang tampil untuk memulai ulang sesi QR
         $this->actingAs($user)->get('/devices')
             ->assertOk()
             ->assertSee('Scan Ulang');
@@ -225,5 +210,52 @@ class DeviceTest extends TestCase
         $this->assertDatabaseMissing('devices', ['id' => $device->id]);
         $this->assertDatabaseMissing('broadcasts', ['id' => $broadcast->id]);
         Storage::disk('public')->assertMissing('broadcasts/sample.pdf');
+    }
+
+    public function test_connected_device_cannot_change_phone_number_to_different_number_via_update(): void
+    {
+        $user = User::factory()->create();
+
+        $device = Device::create([
+            'user_id' => $user->id,
+            'name' => 'CS Aktif',
+            'phone_number' => '6281111111111',
+            'session_id' => 'aero_aktif_01',
+            'status' => 'connected',
+        ]);
+
+        $this->actingAs($user)
+            ->from('/devices')
+            ->put("/devices/{$device->id}", [
+                'name' => 'CS Aktif',
+                'phone_number' => '089999999999',
+            ])
+            ->assertSessionHasErrors('phone_number');
+
+        $this->assertSame('6281111111111', $device->fresh()->phone_number);
+    }
+
+    public function test_core_single_session_conflict_does_not_leak_other_users_device_name(): void
+    {
+        config(['services.whatsapp.waha.core_only' => true]);
+
+        $alice = User::factory()->create(['name' => 'Alice']);
+        $bob = User::factory()->create(['name' => 'Bob']);
+
+        Device::create([
+            'user_id' => $alice->id,
+            'name' => 'Perangkat Rahasia Alice',
+            'phone_number' => '6281111111111',
+            'session_id' => 'aero_alice_core',
+            'status' => 'connected',
+        ]);
+
+        $this->actingAs($bob)->post('/devices', [
+            'name' => 'Perangkat Bob',
+        ])->assertRedirect(route('devices.index'))
+            ->assertSessionHas('info', function (string $msg) {
+                return str_contains($msg, 'perangkat pengguna lain')
+                    && !str_contains($msg, 'Perangkat Rahasia Alice');
+            });
     }
 }

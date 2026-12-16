@@ -8,17 +8,13 @@ use App\Http\Controllers\BroadcastController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Utama -> Redirect ke Dashboard
 Route::get('/', function () {
     return redirect()->route('dashboard');
 });
 
-// ROUTE DENGAN PROTEKSI LOGIN (AUTH)
 Route::middleware(['auth', 'verified', 'active'])->group(function () {
-    // Dashboard Utama
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Perangkat WhatsApp
     Route::get('/devices', [DeviceController::class, 'index'])->name('devices.index');
     Route::post('/devices', [DeviceController::class, 'store'])->name('devices.store');
     Route::put('/devices/{device}', [DeviceController::class, 'update'])->name('devices.update');
@@ -29,7 +25,6 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
     Route::post('/devices/{device}/disconnect', [DeviceController::class, 'disconnect'])->name('devices.disconnect');
     Route::delete('/devices/{device}', [DeviceController::class, 'destroy'])->name('devices.destroy');
 
-    // Data Kontak & Grup
     Route::get('/contacts', [ContactController::class, 'index'])->name('contacts.index');
     Route::post('/contacts', [ContactController::class, 'store'])->name('contacts.store');
     Route::put('/contacts/{contact}', [ContactController::class, 'update'])->name('contacts.update');
@@ -40,7 +35,6 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
     Route::delete('/groups/all', [ContactController::class, 'destroyAllGroups'])->name('groups.destroyAll');
     Route::delete('/groups/{group}', [ContactController::class, 'destroyGroup'])->name('groups.destroy');
 
-    // Broadcast Campaign
     Route::get('/broadcasts', [BroadcastController::class, 'index'])->name('broadcasts.index');
     Route::get('/broadcasts/live-status', [BroadcastController::class, 'liveStatus'])->name('broadcasts.liveStatus');
     Route::get('/broadcasts/create', [BroadcastController::class, 'create'])->name('broadcasts.create');
@@ -49,7 +43,6 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
     Route::post('/broadcasts/{broadcast}/send', [BroadcastController::class, 'sendDraft'])->name('broadcasts.send');
     Route::delete('/broadcasts/{broadcast}', [BroadcastController::class, 'destroy'])->name('broadcasts.destroy');
 
-    // Kelola User (Admin & Developer)
     Route::middleware('role:dev,admin')->group(function () {
         Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
         Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
@@ -58,12 +51,10 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
         Route::delete('/users/{user}', [UserManagementController::class, 'destroy'])->name('users.destroy');
     });
 
-    // Ubah Role User (Khusus Developer)
     Route::middleware('role:dev')->group(function () {
         Route::patch('/users/{user}/role', [UserManagementController::class, 'updateRole'])->name('users.updateRole');
     });
 
-    // Profil User (Breeze)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

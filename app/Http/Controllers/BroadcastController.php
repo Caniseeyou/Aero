@@ -16,7 +16,6 @@ use Illuminate\Validation\Rule;
 
 class BroadcastController extends Controller
 {
-    // 1. Halaman Riwayat Broadcast
     public function index(Request $request)
     {
         $query = Broadcast::with(['device', 'group', 'groups', 'contacts', 'attachments', 'logs.contact'])
@@ -83,7 +82,7 @@ class BroadcastController extends Controller
             'failed_count' => (int) $broadcast->failed_count,
             'total_recipients' => (int) $broadcast->total_recipients,
             'percent' => $percent,
-            'device' => ($broadcast->device->name ?? 'Device Dihapus') . ' (' . ($broadcast->device->phone_number ?? '-') . ')',
+            'device' => ($broadcast->device->name ?? 'Perangkat Dihapus') . ' (' . ($broadcast->device?->phone_number ? '+' . $broadcast->device->phone_number : '-') . ')',
             'message' => $broadcast->message,
             'delay_seconds' => (int) $broadcast->delay_seconds,
             'created_at' => $broadcast->created_at ? $broadcast->created_at->format('d M Y H:i') : '-',
@@ -105,7 +104,6 @@ class BroadcastController extends Controller
         ];
     }
 
-    // 2. Halaman Form Buat Broadcast Baru
     public function create()
     {
         $userId = Auth::id();
@@ -126,7 +124,6 @@ class BroadcastController extends Controller
         ));
     }
 
-    // 2b. Duplikat / Ulangi Campaign ke Form Buat Broadcast
     public function duplicate(Broadcast $broadcast)
     {
         $userId = Auth::id();
@@ -155,7 +152,6 @@ class BroadcastController extends Controller
         ));
     }
 
-    // 3. Simpan Broadcast ke Database
     public function store(Request $request)
     {
         $userId = Auth::id();
@@ -186,7 +182,6 @@ class BroadcastController extends Controller
         $groupIds = $validated['group_ids'] ?? [];
         $contactIds = $validated['contact_ids'] ?? [];
 
-        // Pastikan minimal ada 1 grup atau 1 kontak yang dipilih
         if (empty($groupIds) && empty($contactIds)) {
             return back()
                 ->withErrors(['targets' => 'Pilih minimal satu kontak atau satu grup penerima.'])
@@ -202,16 +197,13 @@ class BroadcastController extends Controller
                 ->withInput();
         }
 
-        // Hitung total penerima unik (anti-dobel jika kontak ada di grup sekaligus dicentang manual)
-        $totalRecipients = Contact::where('user_id', $userId)
-            ->where(function ($q) use ($groupIds, $contactIds) {
-                if (!empty($groupIds)) {
-                    $q->whereIn('group_id', $groupIds);
-                }
-                if (!empty($contactIds)) {
-                    $q->orWhereIn('id', $contactIds);
-                }
-            })->count();
+        $totalRecipients = $this->countUniqueRecipients($userId, $groupIds, $contactIds);
+
+        if ($status === 'pending' && $totalRecipients === 0) {
+            return back()
+                ->withErrors(['targets' => 'Grup atau kontak yang dipilih belum memiliki nomor penerima.'])
+                ->withInput();
+        }
 
         $broadcast = Broadcast::create([
             'user_id' => $userId,
@@ -227,7 +219,6 @@ class BroadcastController extends Controller
             'failed_count' => 0,
         ]);
 
-        // Salin lampiran lama yang dipilih saat Ulangi / Duplikat
         $firstAttachmentPath = null;
         if ($request->filled('keep_attachment_ids')) {
             $oldAttachments = BroadcastAttachment::whereIn('id', $validated['keep_attachment_ids'])->get();
@@ -251,7 +242,6 @@ class BroadcastController extends Controller
             }
         }
 
-        // Simpan banyak lampiran baru jika ada
         if ($request->hasFile('attachments')) {
             foreach ($request->file('attachments') as $file) {
                 $path = $file->store('broadcasts', 'public');
@@ -273,7 +263,6 @@ class BroadcastController extends Controller
             $broadcast->update(['attachment_path' => $firstAttachmentPath]);
         }
 
-        // Simpan daftar grup dan kontak yang dipilih ke tabel pivot
         if (!empty($groupIds)) {
             $broadcast->groups()->attach($groupIds);
         }
@@ -292,7 +281,6 @@ class BroadcastController extends Controller
         return redirect()->route('broadcasts.index')->with('success', $successMessage);
     }
 
-    // 4. Ubah status Draft menjadi Pending (Siap Kirim)
     public function sendDraft(Request $request, Broadcast $broadcast)
     {
         abort_unless((int) $broadcast->user_id === (int) Auth::id(), 403, 'Anda tidak berhak mengirim campaign ini.');
@@ -312,7 +300,33 @@ class BroadcastController extends Controller
                 return redirect()->route('broadcasts.index')->withErrors(['device_id' => $errorMsg]);
             }
 
-            $broadcast->update(['status' => 'pending']);
+            $groupIds = $broadcast->groups()->pluck('groups.id')->all();
+            if (empty($groupIds) && $broadcast->group_id) {
+                $groupIds = [$broadcast->group_id];
+            }
+            $contactIds = $broadcast->contacts()->pluck('contacts.id')->all();
+
+            $actualRecipients = (!empty($groupIds) || !empty($contactIds))
+                ? $this->countUniqueRecipients((int) $broadcast->user_id, $groupIds, $contactIds)
+                : 0;
+
+            if ($actualRecipients === 0) {
+                $emptyMsg = 'Target grup atau kontak pada draft ini tidak memiliki nomor penerima.';
+
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'ok' => false,
+                        'message' => $emptyMsg,
+                    ], 422);
+                }
+
+                return redirect()->route('broadcasts.index')->withErrors(['targets' => $emptyMsg]);
+            }
+
+            $broadcast->total_recipients = $actualRecipients;
+
+            $broadcast->status = 'pending';
+            $broadcast->save();
             ProcessBroadcastJob::dispatch($broadcast->id);
 
             if ($request->expectsJson()) {
@@ -336,7 +350,6 @@ class BroadcastController extends Controller
         return redirect()->route('broadcasts.index');
     }
 
-    // 5. Hapus Riwayat Broadcast beserta file lampirannya
     public function destroy(Broadcast $broadcast)
     {
         abort_unless((int) $broadcast->user_id === (int) Auth::id(), 403, 'Anda tidak berhak menghapus campaign ini.');
@@ -352,5 +365,24 @@ class BroadcastController extends Controller
         $broadcast->delete();
 
         return redirect()->route('broadcasts.index')->with('success', 'Riwayat campaign berhasil dihapus.');
+    }
+
+    /**
+     * Count unique recipient contacts owned by a user across selected groups and contacts.
+     *
+     * @param  array<int|string>  $groupIds
+     * @param  array<int|string>  $contactIds
+     */
+    private function countUniqueRecipients(int $userId, array $groupIds, array $contactIds): int
+    {
+        return Contact::where('user_id', $userId)
+            ->where(function ($q) use ($groupIds, $contactIds) {
+                if (!empty($groupIds)) {
+                    $q->whereIn('group_id', $groupIds);
+                }
+                if (!empty($contactIds)) {
+                    $q->orWhereIn('id', $contactIds);
+                }
+            })->count();
     }
 }

@@ -6,72 +6,57 @@
 @section('content')
 <div class="space-y-4 sm:space-y-6">
 
-    <!-- KARTU STATISTIK INTERAKTIF (BISA DIKLIK) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-        <!-- Stat 1: Total Pesan Terkirim -->
         <a href="{{ route('broadcasts.index', ['status' => 'completed']) }}"
-           class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 hover:border-emerald-500/50 dark:hover:border-emerald-500/50 shadow-sm hover:shadow transition flex items-center justify-between gap-2">
+           class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">Pesan Terkirim</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1">{{ number_format($totalMessagesSent) }}</h3>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Pesan Terkirim</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">{{ number_format($totalMessagesSent) }}</h3>
             </div>
-            <div class="w-9 h-9 sm:w-12 sm:h-12 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-gray-400 dark:text-slate-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
         </a>
 
-        <!-- Stat 2: Perangkat Aktif -->
         <a href="{{ route('devices.index') }}"
-           class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 hover:border-emerald-500/50 dark:hover:border-emerald-500/50 shadow-sm hover:shadow transition flex items-center justify-between gap-2">
+           class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">Perangkat Aktif</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1">
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Perangkat Aktif</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">
                     {{ $activeDevices }} <span class="text-xs sm:text-sm font-medium text-gray-400">/ {{ $totalDevices }}</span>
                 </h3>
             </div>
-            <div class="w-9 h-9 sm:w-12 sm:h-12 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-gray-400 dark:text-slate-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
         </a>
 
-        <!-- Stat 3: Total Kontak -->
         <a href="{{ route('contacts.index') }}"
-           class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 hover:border-emerald-500/50 dark:hover:border-emerald-500/50 shadow-sm hover:shadow transition flex items-center justify-between gap-2">
+           class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">Kontak</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1">{{ number_format($totalContacts) }}</h3>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Total Kontak</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">{{ number_format($totalContacts) }}</h3>
             </div>
-            <div class="w-9 h-9 sm:w-12 sm:h-12 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-gray-400 dark:text-slate-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
         </a>
 
-        <!-- Stat 4: Total Broadcast -->
         <a href="{{ route('broadcasts.index') }}"
-           class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 hover:border-emerald-500/50 dark:hover:border-emerald-500/50 shadow-sm hover:shadow transition flex items-center justify-between gap-2">
+           class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">Broadcast</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1">{{ number_format($totalBroadcasts) }}</h3>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Total Campaign</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">{{ number_format($totalBroadcasts) }}</h3>
             </div>
-            <div class="w-9 h-9 sm:w-12 sm:h-12 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-gray-400 dark:text-slate-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
         </a>
     </div>
 
-    <!-- GRID KONTEN BAWAH: AKTIVITAS BROADCAST & STATUS PERANGKAT -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 items-start">
 
-        <!-- KIRI: TABEL RECENT BROADCAST DINAMIS (2 KOLOM) -->
-        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl border border-gray-200/80 dark:border-slate-800 p-4 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-4">
                 <h3 class="text-base sm:text-lg font-bold text-gray-800 dark:text-gray-100">Aktivitas Broadcast Terakhir</h3>
                 <a href="{{ route('broadcasts.index') }}" class="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 whitespace-nowrap">
@@ -79,7 +64,6 @@
                 </a>
             </div>
 
-            <!-- TAMPILAN KARTU KHUSUS ANDROID / MOBILE -->
             <div class="md:hidden space-y-2.5">
                 @forelse($recentBroadcasts as $broadcast)
                 @php
@@ -94,15 +78,15 @@
                             <p class="text-[11px] text-gray-400">{{ $broadcast->created_at ? $broadcast->created_at->diffForHumans() : '-' }}</p>
                         </div>
                         @if($broadcast->status === 'completed')
-                        <span class="shrink-0 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] px-2 py-0.5 rounded-full font-medium">Completed</span>
+                        <span class="shrink-0 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] px-2 py-0.5 rounded-full font-medium">Selesai</span>
                         @elseif($broadcast->status === 'sending')
-                        <span class="shrink-0 bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[11px] px-2 py-0.5 rounded-full font-medium">Sending</span>
+                        <span class="shrink-0 bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[11px] px-2 py-0.5 rounded-full font-medium">Mengirim</span>
                         @elseif($broadcast->status === 'pending')
-                        <span class="shrink-0 bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-[11px] px-2 py-0.5 rounded-full font-medium">Pending</span>
+                        <span class="shrink-0 bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-[11px] px-2 py-0.5 rounded-full font-medium">Antrean</span>
                         @elseif($broadcast->status === 'draft')
                         <span class="shrink-0 bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-slate-700 text-[11px] px-2 py-0.5 rounded-full font-medium">Draft</span>
                         @else
-                        <span class="shrink-0 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] px-2 py-0.5 rounded-full font-medium">{{ ucfirst($broadcast->status) }}</span>
+                        <span class="shrink-0 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] px-2 py-0.5 rounded-full font-medium">{{ $broadcast->status === 'failed' ? 'Gagal' : ucfirst($broadcast->status) }}</span>
                         @endif
                     </div>
 
@@ -134,7 +118,6 @@
                 @endforelse
             </div>
 
-            <!-- TABEL DESKTOP -->
             <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-sm text-gray-600 dark:text-gray-300">
                     <thead class="bg-gray-50 dark:bg-slate-950 text-gray-700 dark:text-gray-300 uppercase font-semibold text-xs border-b border-gray-100 dark:border-slate-800">
@@ -188,15 +171,15 @@
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap">
                                 @if($broadcast->status === 'completed')
-                                <span class="bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs px-2.5 py-1 rounded-full font-medium inline-block">Completed</span>
+                                <span class="bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs px-2.5 py-1 rounded-full font-medium inline-block">Selesai</span>
                                 @elseif($broadcast->status === 'sending')
-                                <span class="bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs px-2.5 py-1 rounded-full font-medium inline-block">Sending</span>
+                                <span class="bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs px-2.5 py-1 rounded-full font-medium inline-block">Mengirim</span>
                                 @elseif($broadcast->status === 'pending')
-                                <span class="bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-xs px-2.5 py-1 rounded-full font-medium inline-block">Pending</span>
+                                <span class="bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-xs px-2.5 py-1 rounded-full font-medium inline-block">Antrean</span>
                                 @elseif($broadcast->status === 'draft')
                                 <span class="bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-slate-700 text-xs px-2.5 py-1 rounded-full font-medium inline-block">Draft</span>
                                 @else
-                                <span class="bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs px-2.5 py-1 rounded-full font-medium inline-block">{{ ucfirst($broadcast->status) }}</span>
+                                <span class="bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs px-2.5 py-1 rounded-full font-medium inline-block">{{ $broadcast->status === 'failed' ? 'Gagal' : ucfirst($broadcast->status) }}</span>
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
@@ -215,10 +198,8 @@
             </div>
         </div>
 
-        <!-- KANAN: AKSI CEPAT & STATUS PERANGKAT (1 KOLOM) -->
         <div class="space-y-4">
-            <!-- Aksi Cepat -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-5 space-y-3">
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-gray-200/80 dark:border-slate-800 p-5 space-y-3">
                 <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Aksi Cepat</h3>
                 <div class="grid grid-cols-1 gap-2.5">
                     <a href="{{ route('broadcasts.create') }}"
@@ -230,7 +211,7 @@
                     </a>
                     <a href="{{ route('contacts.index') }}"
                        class="w-full bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-200 text-xs font-semibold px-4 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 transition active:scale-[0.98] flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                         </svg>
                         Kelola Kontak & Grup
@@ -238,8 +219,7 @@
                 </div>
             </div>
 
-            <!-- Ringkasan Perangkat -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-5 space-y-3">
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-gray-200/80 dark:border-slate-800 p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Status Perangkat</h3>
                     <a href="{{ route('devices.index') }}" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500">Kelola</a>

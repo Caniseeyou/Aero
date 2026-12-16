@@ -190,7 +190,6 @@ class ContactController extends Controller
             return back()->withErrors(['file' => 'Gagal membaca file CSV yang diunggah.']);
         }
 
-        // Deteksi otomatis pemisah koma (,) atau titik koma (;) dari Excel Indonesia
         $firstLine = fgets($handle);
         rewind($handle);
         $delimiter = str_contains((string) $firstLine, ';') ? ';' : ',';
@@ -204,7 +203,6 @@ class ContactController extends Controller
                 continue;
             }
 
-            // Hapus karakter BOM UTF-8 jika ada sebelum trim spasi
             $col0 = trim(ltrim((string) ($row[0] ?? ''), "\xEF\xBB\xBF"));
 
             if (count($row) === 1) {
@@ -217,8 +215,7 @@ class ContactController extends Controller
 
             $phone = $this->formatPhoneNumber($rawPhone);
 
-            // Lewati baris header atau nomor tidak valid
-            if (strlen($phone) < 8 || ($name !== null && in_array(strtolower($name), ['nama', 'name', 'nama kontak']))) {
+            if (strlen($phone) < 8 || strlen($phone) > 20 || ($name !== null && in_array(strtolower($name), ['nama', 'name', 'nama kontak']))) {
                 continue;
             }
 
@@ -330,7 +327,6 @@ class ContactController extends Controller
         ];
     }
 
-    // Ubah format 0812xxx, 812xxx (hasil ekspor Excel), atau +62812xxx menjadi 62812xxx
     private function formatPhoneNumber(string $phone): string
     {
         return PhoneNumber::normalize($phone);

@@ -33,7 +33,6 @@ class WahaIntegrationTest extends TestCase
             '*/api/*/auth/qr*' => Http::response('png-qr-binary', 200, ['Content-Type' => 'image/png']),
         ]);
 
-        // 1. Tambah device -> startSession + fetch QR PNG base64
         $this->actingAs($user)->post('/devices', ['name' => 'WAHA Kantor'])
             ->assertRedirect(route('devices.index'))
             ->assertSessionHas('success');
@@ -42,7 +41,6 @@ class WahaIntegrationTest extends TestCase
         $this->assertSame('scan_required', $device->status);
         $this->assertStringStartsWith('data:image/png;base64,', (string) $device->qr_code);
 
-        // 2. Setelah user scan di HP, Cek Status melihat WORKING + nomor dari me.id
         $this->actingAs($user)->post("/devices/{$device->id}/check-status")
             ->assertRedirect(route('devices.index'))
             ->assertSessionHas('success');
@@ -78,7 +76,6 @@ class WahaIntegrationTest extends TestCase
             ], 200),
         ]);
 
-        // Tambah kontak baru -> otomatis cek WAHA -> tidak terdaftar -> is_valid_wa = false
         $this->actingAs($user)->post('/contacts', [
             'name' => 'Nomor Mati',
             'phone_number' => '081299990000',
@@ -87,7 +84,6 @@ class WahaIntegrationTest extends TestCase
         $dead = Contact::where('name', 'Nomor Mati')->firstOrFail();
         $this->assertFalse((bool) $dead->is_valid_wa);
 
-        // Tombol Cek WA manual pada kontak yang awalnya false -> jadi valid = true
         $live = Contact::create([
             'user_id' => $user->id,
             'name' => 'Nomor Aktif',
@@ -101,7 +97,6 @@ class WahaIntegrationTest extends TestCase
 
         $this->assertTrue((bool) $live->fresh()->is_valid_wa);
 
-        // Kontak tanpa nama -> notifikasi tidak mengulang nomor dua kali
         $nameless = Contact::create([
             'user_id' => $user->id,
             'name' => null,
@@ -226,7 +221,6 @@ class WahaIntegrationTest extends TestCase
             '*/api/*/auth/qr*' => Http::response('fresh-png-bytes', 200, ['Content-Type' => 'image/png']),
         ]);
 
-        // Poll 1: QR Code otomatis ter-refresh menjadi PNG base64 baru
         $this->actingAs($user)
             ->getJson("/devices/{$device->id}/live-status")
             ->assertOk()
@@ -237,7 +231,6 @@ class WahaIntegrationTest extends TestCase
             ])
             ->assertJsonPath('qr_src', 'data:image/png;base64,' . base64_encode('fresh-png-bytes'));
 
-        // Poll 2: Setelah di-scan, otomatis status -> connected & nomor tersimpan
         $this->actingAs($user)
             ->getJson("/devices/{$device->id}/live-status")
             ->assertOk()
@@ -271,7 +264,6 @@ class WahaIntegrationTest extends TestCase
             '*/api/sessions/*/logout' => Http::response(['status' => 'STOPPED'], 200),
         ]);
 
-        // Tambah perangkat ke-2 tanpa nomor -> tidak boleh ikut connected atau menyalin nomor CS Utama
         $this->actingAs($user)->post('/devices', ['name' => 'Marketing Baru'])
             ->assertRedirect(route('devices.index'))
             ->assertSessionHas('info');
@@ -280,7 +272,6 @@ class WahaIntegrationTest extends TestCase
         $this->assertNull($second->phone_number);
         $this->assertSame('disconnected', $second->status);
 
-        // Scan Ulang, Cek Status, dan Live Status pada perangkat ke-2 juga tidak menyalin sesi perangkat pertama
         $this->actingAs($user)->post("/devices/{$second->id}/refresh-qr")
             ->assertRedirect(route('devices.index'))
             ->assertSessionHas('info');
@@ -300,7 +291,6 @@ class WahaIntegrationTest extends TestCase
         $this->assertNull($second->fresh()->phone_number);
         $this->assertSame('disconnected', $second->fresh()->status);
 
-        // Hapus perangkat ke-2 tidak boleh memanggil logout WAHA milik perangkat pertama
         $this->actingAs($user)->delete("/devices/{$second->id}")
             ->assertRedirect(route('devices.index'));
 
@@ -356,28 +346,24 @@ class WahaIntegrationTest extends TestCase
             '*/api/*/auth/qr*' => Http::response('qr-bytes', 200, ['Content-Type' => 'image/png']),
         ]);
 
-        // 1. Sesi belum di-scan -> Hubungkan ditolak
         $this->actingAs($user)
             ->from('/devices')
             ->post("/devices/{$owner->id}/connect", ['phone_number' => '081111111111'])
             ->assertSessionHasErrors('phone_number');
         $this->assertSame('scan_required', $owner->fresh()->status);
 
-        // 2. Sesi sudah WORKING dengan 6281111111111, tapi user input nomor berbeda -> ditolak
         $this->actingAs($user)
             ->from('/devices')
             ->post("/devices/{$owner->id}/connect", ['phone_number' => '085999999999'])
             ->assertSessionHasErrors('phone_number');
         $this->assertSame('scan_required', $owner->fresh()->status);
 
-        // 3. Nomor cocok dengan sesi WORKING -> Owner berhasil terhubung
         $this->actingAs($user)
             ->post("/devices/{$owner->id}/connect", ['phone_number' => '081111111111'])
             ->assertRedirect(route('devices.index'))
             ->assertSessionHas('success');
         $this->assertSame('connected', $owner->fresh()->status);
 
-        // 4. CS mencoba Hubungkan dengan nomor berbeda saat Owner sudah aktif -> ditolak
         $cs = Device::create([
             'user_id' => $user->id,
             'name' => 'CS',
@@ -416,7 +402,6 @@ class WahaIntegrationTest extends TestCase
             '*/api/*/auth/qr*' => Http::response('cs-qr-png', 200, ['Content-Type' => 'image/png']),
         ]);
 
-        // Tambah CS saat Owner aktif -> CS memakai session_id sendiri (scan_required), Owner tetap connected
         $this->actingAs($user)->post('/devices', ['name' => 'CS'])
             ->assertRedirect(route('devices.index'))
             ->assertSessionHas('success');
@@ -426,7 +411,6 @@ class WahaIntegrationTest extends TestCase
         $this->assertNull($cs->phone_number);
         $this->assertStringStartsWith('aero_cs_', $cs->session_id);
 
-        // Setelah QR CS di-scan, CS ikut connected dengan nomornya sendiri sementara Owner tetap aktif
         $this->actingAs($user)->getJson("/devices/{$cs->id}/live-status")
             ->assertOk()
             ->assertJson([

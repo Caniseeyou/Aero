@@ -176,7 +176,6 @@ class ContactAndGroupTest extends TestCase
     {
         $user = User::factory()->create();
 
-        // Store tanpa nama
         $this->actingAs($user)->post('/contacts', [
             'name' => '',
             'phone_number' => '081277771111',
@@ -186,7 +185,6 @@ class ContactAndGroupTest extends TestCase
         $this->assertNull($contact->name);
         $this->assertSame('+6281277771111', $contact->display_name);
 
-        // Update mengosongkan nama lagi tetap diperbolehkan
         $contact->update(['name' => 'Sempat Dinamai']);
         $this->actingAs($user)->put("/contacts/{$contact->id}", [
             'name' => '',
@@ -196,7 +194,6 @@ class ContactAndGroupTest extends TestCase
 
         $this->assertNull($contact->fresh()->name);
 
-        // Halaman contacts render rapi tanpa error dengan Tanpa Nama
         $this->actingAs($user)->get('/contacts')
             ->assertOk()
             ->assertSee('Tanpa Nama');
@@ -221,14 +218,12 @@ class ContactAndGroupTest extends TestCase
         $contactA = Contact::create(['user_id' => $user->id, 'name' => 'Kontak A', 'phone_number' => '6281200000001', 'group_id' => $groupA->id]);
         $contactB = Contact::create(['user_id' => $user->id, 'name' => 'Kontak B', 'phone_number' => '6281200000002', 'group_id' => $groupB->id]);
 
-        // Hapus satu grup
         $this->actingAs($user)->delete("/groups/{$groupA->id}")
             ->assertRedirect(route('contacts.index'));
 
         $this->assertDatabaseMissing('groups', ['id' => $groupA->id]);
         $this->assertNull($contactA->fresh()->group_id);
 
-        // Hapus semua grup
         $this->actingAs($user)->delete('/groups/all')
             ->assertRedirect(route('contacts.index'));
 
@@ -236,7 +231,6 @@ class ContactAndGroupTest extends TestCase
         $this->assertNotNull($contactB->fresh());
         $this->assertNull($contactB->fresh()->group_id);
 
-        // Aman dipanggil lagi saat grup sudah kosong
         $this->actingAs($user)->delete('/groups/all')
             ->assertRedirect(route('contacts.index'));
     }
@@ -248,7 +242,6 @@ class ContactAndGroupTest extends TestCase
         $law = Contact::create(['user_id' => $user->id, 'name' => 'Law', 'phone_number' => '6281298765432']);
         $nao = Contact::create(['user_id' => $user->id, 'name' => 'Nao', 'phone_number' => '6281234567809']);
 
-        // Store dengan format berbeda (0812... / +62812...) tetap terdeteksi duplikat
         $this->actingAs($user)
             ->from('/contacts')
             ->post('/contacts', [
@@ -259,7 +252,6 @@ class ContactAndGroupTest extends TestCase
 
         $this->assertDatabaseCount('contacts', 2);
 
-        // Update Nao memakai nomor Law -> ditolak
         $this->actingAs($user)
             ->from('/contacts')
             ->put("/contacts/{$nao->id}", [
@@ -270,7 +262,6 @@ class ContactAndGroupTest extends TestCase
 
         $this->assertSame('6281234567809', $nao->fresh()->phone_number);
 
-        // Update Law dengan nomornya sendiri -> tetap diizinkan
         $this->actingAs($user)
             ->put("/contacts/{$law->id}", [
                 'name' => 'Law Updated',
@@ -280,7 +271,6 @@ class ContactAndGroupTest extends TestCase
 
         $this->assertSame('Law Updated', $law->fresh()->name);
 
-        // Import CSV: 1 duplikat DB, 1 baru, 1 duplikat dalam CSV yang sama -> hanya 1 tersimpan
         $csvContent = "Nama,Nomor\n"
             . "Duplikat DB,081298765432\n"
             . "Baru Satu,081555566667\n"
@@ -300,7 +290,6 @@ class ContactAndGroupTest extends TestCase
     {
         $user = User::factory()->create();
 
-        // Input manual tanpa 0 di depan
         $this->actingAs($user)->post('/contacts', [
             'name' => 'Vanno',
             'phone_number' => '81909450956',
@@ -311,7 +300,6 @@ class ContactAndGroupTest extends TestCase
             'phone_number' => '6281909450956',
         ]);
 
-        // Input ulang dengan 0819... harus dianggap duplikat dari 6281909450956
         $this->actingAs($user)
             ->from('/contacts')
             ->post('/contacts', [
@@ -320,7 +308,6 @@ class ContactAndGroupTest extends TestCase
             ])
             ->assertSessionHasErrors(['phone_number' => 'Nomor WhatsApp sudah terdaftar.']);
 
-        // Import CSV tanpa 0 di depan
         $csvContent = "Nama,Nomor\n"
             . "Excel Row,85712345678\n";
         $file = UploadedFile::fake()->createWithContent('excel.csv', $csvContent);
@@ -338,7 +325,7 @@ class ContactAndGroupTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $csvContent = "Nama,Nomor\nTanpaDigit,abc---\nPendek,123\n";
+        $csvContent = "Nama,Nomor\nTanpaDigit,abc---\nPendek,123\nTerlaluPanjang,123456789012345678901\n";
         $file = UploadedFile::fake()->createWithContent('invalid.csv', $csvContent);
 
         $this->actingAs($user)

@@ -15,7 +15,6 @@ class Group extends Model
         return $this->belongsTo(User::class);
     }
 
-    // Relasi: 1 Grup memiliki banyak Kontak
     public function contacts(): HasMany
     {
         return $this->hasMany(Contact::class);

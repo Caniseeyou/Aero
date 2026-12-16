@@ -38,7 +38,6 @@ class ExampleTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
 
-        // Update password tidak boleh sama dengan password lama
         $this->actingAs($user)
             ->from('/profile')
             ->put('/password', [
@@ -48,7 +47,6 @@ class ExampleTest extends TestCase
             ])
             ->assertSessionHasErrorsIn('updatePassword', 'password');
 
-        // Update password baru berhasil
         $this->actingAs($user)
             ->from('/profile')
             ->put('/password', [
@@ -60,5 +58,34 @@ class ExampleTest extends TestCase
             ->assertSessionHas('status', 'password-updated');
 
         $this->assertTrue(Hash::check('newsecret12345', $user->fresh()->password));
+    }
+
+    public function test_ui_pages_use_consistent_font_indonesian_copy_and_no_template_html_comments(): void
+    {
+        $user = User::factory()->admin()->create();
+
+        foreach (['/login', '/register', '/forgot-password'] as $guestPath) {
+            $this->get($guestPath)
+                ->assertOk()
+                ->assertSee('Plus Jakarta Sans')
+                ->assertDontSee('<!--', false);
+        }
+
+        $this->actingAs($user)
+            ->get('/confirm-password')
+            ->assertOk()
+            ->assertSee('Konfirmasi')
+            ->assertDontSee('<!--', false);
+
+        foreach (['/dashboard', '/devices', '/contacts', '/broadcasts/create', '/broadcasts', '/users', '/profile'] as $appPath) {
+            $this->actingAs($user)
+                ->get($appPath)
+                ->assertOk()
+                ->assertSee('Plus Jakarta Sans')
+                ->assertSee('Broadcast WhatsApp')
+                ->assertSee('Profil')
+                ->assertSee('Keluar')
+                ->assertDontSee('<!--', false);
+        }
     }
 }

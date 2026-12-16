@@ -21,7 +21,6 @@ class Contact extends Model
         return $this->belongsTo(User::class);
     }
 
-    // Relasi: Kontak dimiliki oleh 1 Grup
     public function group(): BelongsTo
     {
         return $this->belongsTo(Group::class);

@@ -42,7 +42,6 @@
      }"
     @keydown.escape.window="if (showDeleteModal) { showDeleteModal = false } else { showAddModal = false; showEditModal = false; showImportModal = false; showGroupModal = false }">
 
-    <!-- PESAN NOTIFIKASI ERROR -->
     @if ($errors->any())
     <div class="bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-4 py-3 rounded-xl text-sm space-y-1">
         <p class="font-semibold">Terjadi kesalahan:</p>
@@ -54,27 +53,23 @@
     </div>
     @endif
 
-    <!-- BUTTON ACTIONS -->
     <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5">
-        <!-- Tombol Kelola Grup -->
         <button type="button" @click="showGroupModal = true"
             class="bg-white dark:bg-slate-900 hover:bg-gray-50 dark:hover:bg-slate-800 text-gray-700 dark:text-gray-200 text-sm font-semibold px-4 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2 focus:outline-none">
-            <svg class="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-gray-500 dark:text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
             </svg>
             <span>Kelola Grup</span>
         </button>
 
-        <!-- Tombol Import CSV -->
         <button type="button" @click="showImportModal = true"
             class="bg-white dark:bg-slate-900 hover:bg-gray-50 dark:hover:bg-slate-800 text-gray-700 dark:text-gray-200 text-sm font-semibold px-4 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2 focus:outline-none">
-            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-gray-500 dark:text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
             <span>Import CSV</span>
         </button>
 
-        <!-- Tombol Tambah Kontak (Full Width di HP, Normal di Desktop) -->
         <button type="button" @click="showAddModal = true"
             class="col-span-2 sm:col-span-1 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition active:scale-[0.98] flex items-center justify-center gap-2 shadow-sm focus:outline-none">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -84,50 +79,40 @@
         </button>
     </div>
 
-    <!-- STATS CARD RINGKASAN DINAMIS -->
     <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
-        <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center justify-between gap-2">
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider truncate">Total Kontak</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100 mt-1">{{ $totalContacts }}</h3>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Total Kontak</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">{{ $totalContacts }}</h3>
             </div>
-            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-gray-400 dark:text-slate-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center justify-between gap-2">
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider truncate">Total Grup</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100 mt-1">{{ $totalGroups }} Grup</h3>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Total Grup</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">{{ $totalGroups }}</h3>
             </div>
-            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-gray-400 dark:text-slate-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+            </svg>
         </div>
 
-        <div class="col-span-2 md:col-span-1 bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center justify-between gap-2">
+        <div class="col-span-2 md:col-span-1 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider truncate">Nomor Valid</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ $validWaCount }}</h3>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Nomor Valid</p>
+                <h3 class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1.5 tabular-nums">{{ $validWaCount }}</h3>
             </div>
-            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-            </div>
+            <svg class="w-4 h-4 text-emerald-500/70 dark:text-emerald-500/50 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
         </div>
     </div>
 
-    <!-- TABEL UTAMA KONTAK -->
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4 sm:space-y-5">
-        <!-- FILTER & SEARCH BAR -->
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-gray-200/80 dark:border-slate-800 p-4 sm:p-6 space-y-4 sm:space-y-5">
         <form method="GET" action="{{ route('contacts.index') }}" class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <!-- Search Box -->
             <div class="relative flex-1 max-w-md">
                 <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -136,7 +121,6 @@
                     class="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-gray-800 dark:text-gray-100 dark:placeholder-gray-500 text-sm focus:border-emerald-500 focus:ring-emerald-500">
             </div>
 
-            <!-- Filter Dropdown Grup Dinamis -->
             <div class="flex flex-wrap items-center gap-2.5">
                 <select name="group_id" onchange="this.form.submit()"
                     class="pl-4 pr-10 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-gray-600 dark:text-gray-200 focus:border-emerald-500 focus:ring-emerald-500">
@@ -161,7 +145,6 @@
             </div>
         </form>
 
-        <!-- TAMPILAN KARTU KHUSUS ANDROID / MOBILE -->
         <div class="md:hidden space-y-2.5">
             @forelse($contacts as $contact)
             <div class="rounded-xl border border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-950/60 p-3.5 space-y-2.5">
@@ -208,14 +191,14 @@
                             class="inline-flex m-0">
                             @csrf
                             <button type="submit" :disabled="submitting"
-                                class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 disabled:opacity-60 transition active:scale-95 focus:outline-none">
+                                class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-60 transition active:scale-95 focus:outline-none">
                                 Status
                             </button>
                         </form>
 
                         <button type="button"
                             @click="editData = { id: {{ $contact->id }}, name: @js($contact->name ?? ''), phone_number: @js($contact->phone_number), group_id: '{{ $contact->group_id ?? '' }}', is_valid_wa: {{ $contact->is_valid_wa ? 'true' : 'false' }} }; showEditModal = true"
-                            class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition active:scale-95 focus:outline-none">
+                            class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                             Edit
                         </button>
 
@@ -234,7 +217,6 @@
             @endforelse
         </div>
 
-        <!-- TABEL DATA DESKTOP -->
         <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-sm text-gray-600 dark:text-gray-300">
                 <thead class="bg-gray-50 dark:bg-slate-950 text-gray-700 dark:text-gray-300 uppercase font-semibold text-xs border-b border-gray-100 dark:border-slate-800">
@@ -287,14 +269,14 @@
                                     class="inline-flex m-0">
                                     @csrf
                                     <button type="submit" :disabled="submitting"
-                                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 disabled:opacity-60 transition active:scale-95 focus:outline-none">
+                                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-60 transition active:scale-95 focus:outline-none">
                                         Status
                                     </button>
                                 </form>
 
                                 <button type="button"
                                     @click="editData = { id: {{ $contact->id }}, name: @js($contact->name ?? ''), phone_number: @js($contact->phone_number), group_id: '{{ $contact->group_id ?? '' }}', is_valid_wa: {{ $contact->is_valid_wa ? 'true' : 'false' }} }; showEditModal = true"
-                                    class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition active:scale-95 focus:outline-none">
+                                    class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 focus:outline-none">
                                     Edit
                                 </button>
 
@@ -318,7 +300,6 @@
         </div>
     </div>
 
-    <!-- MODAL TAMBAH KONTAK -->
     <div x-show="showAddModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"
@@ -383,7 +364,6 @@
         </div>
     </div>
 
-    <!-- MODAL EDIT KONTAK -->
     <div x-show="showEditModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"
@@ -454,7 +434,6 @@
         </div>
     </div>
 
-    <!-- MODAL IMPORT CSV -->
     <div x-show="showImportModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"
@@ -526,7 +505,6 @@
         </div>
     </div>
 
-    <!-- MODAL KELOLA GRUP -->
     <div x-show="showGroupModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"
@@ -561,7 +539,6 @@
                 </button>
             </div>
 
-            <!-- Form Tambah Grup Baru -->
             <form action="{{ route('groups.store') }}" method="POST"
                 x-data="{ submitting: false }" @submit="setTimeout(() => submitting = true, 0)"
                 class="flex gap-2">
@@ -574,7 +551,6 @@
                 </button>
             </form>
 
-            <!-- Daftar Grup yang Ada -->
             <div class="max-h-56 overflow-y-auto divide-y divide-gray-100 dark:divide-slate-800 border border-gray-100 dark:border-slate-800 rounded-xl">
                 @forelse($groups as $group)
                 <div class="flex items-center justify-between px-3 py-2.5 text-sm">
@@ -606,7 +582,6 @@
         </div>
     </div>
 
-    <!-- MODAL KONFIRMASI HAPUS KONTAK / GRUP (KHAS AERO) -->
     <div x-show="showDeleteModal"
         x-transition:enter="ease-out duration-300"
         x-transition:leave="ease-in duration-200"

@@ -26,13 +26,11 @@ class Device extends Model
         return $this->belongsTo(User::class);
     }
 
-    // Relasi ke tabel Broadcast (Satu Device bisa banyak broadcast)
     public function broadcasts()
     {
         return $this->hasMany(Broadcast::class);
     }
 
-    // Atribut helper untuk mendapatkan status yang lebih user-friendly
     public function getStatusLabelAttribute(): string
     {
         return match($this->status) {

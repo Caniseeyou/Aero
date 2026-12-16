@@ -42,8 +42,6 @@ class BroadcastTest extends TestCase
         Contact::create(['user_id' => $user->id, 'name' => 'Dua', 'phone_number' => '6281200000002', 'group_id' => $group->id]);
         $c3 = Contact::create(['user_id' => $user->id, 'name' => 'Tiga', 'phone_number' => '6281200000003', 'group_id' => null]);
 
-        // Pilih $group (2 kontak: $c1 & Dua) sekaligus pilih $c1 lagi secara manual + $c3
-        // Total penerima unik harus 3 (bukan 4)
         $response = $this->actingAs($user)->post('/broadcasts', [
             'name' => 'Campaign Anti Dobel',
             'device_id' => $device->id,
@@ -70,14 +68,12 @@ class BroadcastTest extends TestCase
         $device = $this->createDevice($user);
         $contact = Contact::create(['user_id' => $user->id, 'name' => 'Target', 'phone_number' => '6281200000010']);
 
-        // Tanpa grup maupun kontak -> gagal
         $this->actingAs($user)->from('/broadcasts/create')->post('/broadcasts', [
             'name' => 'Tanpa Target',
             'device_id' => $device->id,
             'message' => 'Pesan tes',
         ])->assertSessionHasErrors('targets');
 
-        // Delay negatif -> gagal
         $this->actingAs($user)->from('/broadcasts/create')->post('/broadcasts', [
             'name' => 'Delay Negatif',
             'device_id' => $device->id,
@@ -86,7 +82,6 @@ class BroadcastTest extends TestCase
             'delay_seconds' => -5,
         ])->assertSessionHasErrors('delay_seconds');
 
-        // Delay null / kosong -> otomatis pakai fallback default tanpa error SQL NOT NULL
         $this->actingAs($user)->post('/broadcasts', [
             'name' => 'Delay Kosong',
             'device_id' => $device->id,
@@ -107,6 +102,7 @@ class BroadcastTest extends TestCase
 
         $user = User::factory()->create();
         $device = $this->createDevice($user);
+        $contact = Contact::create(['user_id' => $user->id, 'name' => 'Penerima Draft', 'phone_number' => '6281200008888']);
 
         $draft = Broadcast::create([
             'user_id' => $user->id,
@@ -117,6 +113,7 @@ class BroadcastTest extends TestCase
             'status' => 'draft',
             'total_recipients' => 1,
         ]);
+        $draft->contacts()->attach([$contact->id]);
 
         $this->actingAs($user)
             ->post("/broadcasts/{$draft->id}/send")
@@ -139,7 +136,6 @@ class BroadcastTest extends TestCase
         $file1 = UploadedFile::fake()->create('promo1.jpg', 100, 'image/jpeg');
         $file2 = UploadedFile::fake()->create('katalog.pdf', 120, 'application/pdf');
 
-        // Upload 2 lampiran pada campaign awal
         $this->actingAs($user)->post('/broadcasts', [
             'name' => 'Promo Awal',
             'device_id' => $device->id,
@@ -157,7 +153,6 @@ class BroadcastTest extends TestCase
             Storage::disk('public')->assertExists($att->file_path);
         }
 
-        // Saat hanya ada 1 kontak dan 0 grup, tombol Pilih Semua tidak ditampilkan
         $this->actingAs($user)
             ->get("/broadcasts/{$original->id}/duplicate")
             ->assertOk()
@@ -165,14 +160,12 @@ class BroadcastTest extends TestCase
             ->assertSee('promo1.jpg')
             ->assertDontSee('Pilih Semua');
 
-        // Jika kontak atau grup lebih dari 1, tombol Pilih Semua muncul
         Contact::create(['user_id' => $user->id, 'name' => 'Lampiran User 2', 'phone_number' => '6281200000100']);
         $this->actingAs($user)
             ->get('/broadcasts/create')
             ->assertOk()
             ->assertSee('Pilih Semua');
 
-        // Jika keep_attachment_ids (2) + attachments baru (9) = 11 (> 10) -> harus ditolak
         $nineFiles = [];
         for ($i = 0; $i < 9; $i++) {
             $nineFiles[] = UploadedFile::fake()->create("extra{$i}.txt", 10);
@@ -189,7 +182,6 @@ class BroadcastTest extends TestCase
             ])
             ->assertSessionHasErrors('attachments');
 
-        // Duplikat normal menyalin lampiran ke path baru
         $keptId = $original->attachments->first()->id;
         $this->actingAs($user)->post('/broadcasts', [
             'name' => 'Promo Awal (Ulang)',
@@ -208,7 +200,6 @@ class BroadcastTest extends TestCase
         $this->assertNotSame($originalPath, $clonedPath);
         Storage::disk('public')->assertExists($clonedPath);
 
-        // Hapus campaign hasil duplikat tidak menghapus file campaign asli
         $this->actingAs($user)->delete("/broadcasts/{$cloned->id}")
             ->assertRedirect(route('broadcasts.index'));
 
@@ -257,6 +248,7 @@ class BroadcastTest extends TestCase
         $user = User::factory()->create();
         $device = $this->createDevice($user);
         $contact = Contact::create(['user_id' => $user->id, 'name' => 'Galih', 'phone_number' => '6285927001324']);
+        $contact2 = Contact::create(['user_id' => $user->id, 'name' => 'Bima', 'phone_number' => '6285927001325']);
 
         $draft = Broadcast::create([
             'user_id' => $user->id,
@@ -269,8 +261,8 @@ class BroadcastTest extends TestCase
             'sent_count' => 0,
             'failed_count' => 0,
         ]);
+        $draft->contacts()->attach([$contact->id, $contact2->id]);
 
-        // Klik Kirim via AJAX (Accept: application/json) memicu queue tanpa reload halaman
         $this->actingAs($user)
             ->postJson("/broadcasts/{$draft->id}/send")
             ->assertOk()
@@ -288,7 +280,6 @@ class BroadcastTest extends TestCase
 
         Queue::assertPushed(ProcessBroadcastJob::class, fn ($job) => $job->broadcastId === $draft->id);
 
-        // Simulasikan worker mengirim pesan pertama & mencatat log
         $draft->update(['status' => 'sending', 'sent_count' => 1]);
         $draft->logs()->create([
             'contact_id' => $contact->id,
@@ -321,7 +312,6 @@ class BroadcastTest extends TestCase
         ]);
         $contact = Contact::create(['user_id' => $user->id, 'name' => 'Galih', 'phone_number' => '6285927001324']);
 
-        // Mengirim langsung dengan perangkat terputus ditolak
         $this->actingAs($user)
             ->from('/broadcasts/create')
             ->post('/broadcasts', [
@@ -335,7 +325,6 @@ class BroadcastTest extends TestCase
 
         $this->assertDatabaseCount('broadcasts', 0);
 
-        // Simpan sebagai Draft tetap diperbolehkan
         $this->actingAs($user)
             ->post('/broadcasts', [
                 'name' => 'Draft Putus',
@@ -349,7 +338,6 @@ class BroadcastTest extends TestCase
         $draft = Broadcast::where('name', 'Draft Putus')->firstOrFail();
         $this->assertSame('draft', $draft->status);
 
-        // Mengirim Draft ketika perangkat masih terputus juga ditolak (JSON 422 & form redirect)
         $this->actingAs($user)
             ->postJson("/broadcasts/{$draft->id}/send")
             ->assertStatus(422)
@@ -390,5 +378,66 @@ class BroadcastTest extends TestCase
             return str_ends_with($req->url(), '/api/sendText')
                 && ($req['text'] ?? null) === "Halo, cek promo hari ini!\n\nTerima kasih.";
         });
+    }
+
+    public function test_cannot_send_to_empty_group_and_send_draft_resyncs_or_rejects_empty_recipients(): void
+    {
+        Queue::fake();
+
+        $user = User::factory()->create();
+        $device = $this->createDevice($user);
+        $emptyGroup = Group::create(['user_id' => $user->id, 'name' => 'Grup Kosong']);
+        $activeGroup = Group::create(['user_id' => $user->id, 'name' => 'Grup Berisi']);
+        $c1 = Contact::create(['user_id' => $user->id, 'name' => 'Satu', 'phone_number' => '6281200001111', 'group_id' => $activeGroup->id]);
+
+        $this->actingAs($user)
+            ->from('/broadcasts/create')
+            ->post('/broadcasts', [
+                'name' => 'Kirim Ke Kosong',
+                'device_id' => $device->id,
+                'group_ids' => [$emptyGroup->id],
+                'message' => 'Halo',
+                'action' => 'send',
+            ])
+            ->assertSessionHasErrors('targets');
+
+        $this->actingAs($user)
+            ->post('/broadcasts', [
+                'name' => 'Draft Sinkron',
+                'device_id' => $device->id,
+                'group_ids' => [$activeGroup->id],
+                'message' => 'Halo',
+                'action' => 'draft',
+            ])
+            ->assertRedirect(route('broadcasts.index'));
+
+        $draft = Broadcast::where('name', 'Draft Sinkron')->firstOrFail();
+        $this->assertSame(1, $draft->total_recipients);
+
+        $c2 = Contact::create(['user_id' => $user->id, 'name' => 'Dua', 'phone_number' => '6281200002222', 'group_id' => $activeGroup->id]);
+
+        $this->actingAs($user)
+            ->postJson("/broadcasts/{$draft->id}/send")
+            ->assertOk()
+            ->assertJsonPath('broadcast.total_recipients', 2);
+
+        $draftEmpty = Broadcast::create([
+            'user_id' => $user->id,
+            'device_id' => $device->id,
+            'name' => 'Draft Kosong',
+            'message' => 'Halo',
+            'delay_seconds' => 60,
+            'status' => 'draft',
+            'total_recipients' => 2,
+        ]);
+        $draftEmpty->contacts()->attach([$c1->id, $c2->id]);
+        $c1->delete();
+        $c2->delete();
+
+        $this->actingAs($user)
+            ->postJson("/broadcasts/{$draftEmpty->id}/send")
+            ->assertStatus(422)
+            ->assertJson(['ok' => false]);
+        $this->assertSame('draft', $draftEmpty->fresh()->status);
     }
 }
