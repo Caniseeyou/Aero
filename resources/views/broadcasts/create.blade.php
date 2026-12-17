@@ -505,7 +505,7 @@
 
                         <div class="bg-[#005c4b] text-white p-2.5 rounded-2xl rounded-tr-none text-xs space-y-1.5 max-w-[85%] self-end shadow-md">
                             <p class="leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere] px-0.5"
-                                x-text="message.replaceAll('{nama}', 'Raka') || 'Ketik pesan di formulir samping...'"></p>
+                                x-text="message.replaceAll('{nama}', 'Galih') || 'Ketik pesan di formulir samping...'"></p>
                             <div class="flex items-center justify-end gap-1 text-[9px] text-emerald-200">
                                 <span x-text="currentTime"></span>
                                 <svg class="w-3 h-3 text-sky-400" fill="currentColor" viewBox="0 0 24 24">
