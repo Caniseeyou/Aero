@@ -157,7 +157,7 @@
         <form action="{{ route('broadcasts.store') }}" method="POST" enctype="multipart/form-data"
             x-data="{ submitting: false, submitAction: '' }"
             @submit="setTimeout(() => submitting = true, 0)"
-            class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl border border-gray-200/80 dark:border-slate-800 p-4 sm:p-6">
+            class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none p-4 sm:p-6">
             @csrf
             <div class="space-y-5">
 

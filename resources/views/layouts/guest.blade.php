@@ -34,7 +34,7 @@
     </script>
 </head>
 
-<body class="text-gray-900 dark:text-gray-100 antialiased bg-gray-50 dark:bg-slate-950 transition-colors duration-200">
+<body class="text-gray-900 dark:text-gray-100 antialiased bg-slate-100 dark:bg-slate-950 transition-colors duration-200">
     <div class="min-h-screen flex flex-col justify-center items-center px-4 py-8">
         <div class="mb-10">
             <a href="/" class="block w-16 h-16 rounded-full overflow-hidden shadow-lg border-2 border-emerald-500/20 dark:border-emerald-400/40 hover:scale-105 transition duration-200">
@@ -42,7 +42,7 @@
             </a>
         </div>
 
-        <div class="w-full max-w-md bg-white dark:bg-slate-900 shadow-lg dark:shadow-2xl dark:shadow-black/50 border border-gray-100 dark:border-slate-800 rounded-2xl px-6 py-8 transition-colors duration-200">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 shadow-lg dark:shadow-2xl dark:shadow-black/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-8 transition-colors duration-200">
             {{ $slot }}
         </div>
     </div>

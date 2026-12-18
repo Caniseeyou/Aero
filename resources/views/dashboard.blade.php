@@ -8,7 +8,7 @@
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         <a href="{{ route('broadcasts.index', ['status' => 'completed']) }}"
-           class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition flex items-start justify-between gap-2">
+           class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition flex items-start justify-between gap-2">
             <div class="min-w-0">
                 <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Pesan Terkirim</p>
                 <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">{{ number_format($totalMessagesSent) }}</h3>
@@ -19,7 +19,7 @@
         </a>
 
         <a href="{{ route('devices.index') }}"
-           class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition flex items-start justify-between gap-2">
+           class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition flex items-start justify-between gap-2">
             <div class="min-w-0">
                 <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Perangkat Aktif</p>
                 <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">
@@ -32,7 +32,7 @@
         </a>
 
         <a href="{{ route('contacts.index') }}"
-           class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition flex items-start justify-between gap-2">
+           class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition flex items-start justify-between gap-2">
             <div class="min-w-0">
                 <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Total Kontak</p>
                 <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">{{ number_format($totalContacts) }}</h3>
@@ -43,7 +43,7 @@
         </a>
 
         <a href="{{ route('broadcasts.index') }}"
-           class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition flex items-start justify-between gap-2">
+           class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition flex items-start justify-between gap-2">
             <div class="min-w-0">
                 <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Total Campaign</p>
                 <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">{{ number_format($totalBroadcasts) }}</h3>
@@ -56,7 +56,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 items-start">
 
-        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl border border-gray-200/80 dark:border-slate-800 p-4 sm:p-6 space-y-4">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none p-4 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-4">
                 <h3 class="text-base sm:text-lg font-bold text-gray-800 dark:text-gray-100">Aktivitas Broadcast Terakhir</h3>
                 <a href="{{ route('broadcasts.index') }}" class="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 whitespace-nowrap">
@@ -199,7 +199,7 @@
         </div>
 
         <div class="space-y-4">
-            <div class="bg-white dark:bg-slate-900 rounded-xl border border-gray-200/80 dark:border-slate-800 p-5 space-y-3">
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none p-5 space-y-3">
                 <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Aksi Cepat</h3>
                 <div class="grid grid-cols-1 gap-2.5">
                     <a href="{{ route('broadcasts.create') }}"
@@ -219,7 +219,7 @@
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 rounded-xl border border-gray-200/80 dark:border-slate-800 p-5 space-y-3">
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Status Perangkat</h3>
                     <a href="{{ route('devices.index') }}" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500">Kelola</a>

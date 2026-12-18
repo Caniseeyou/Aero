@@ -33,7 +33,7 @@
     </script>
 </head>
 
-<body x-data="{ sidebarOpen: window.innerWidth >= 1024 }" class="bg-gray-50 dark:bg-slate-950 text-gray-800 dark:text-gray-100 min-h-screen overflow-x-clip">
+<body x-data="{ sidebarOpen: window.innerWidth >= 1024 }" class="bg-slate-100 dark:bg-slate-950 text-gray-800 dark:text-gray-100 min-h-screen overflow-x-clip">
 
     <div x-show="sidebarOpen"
         @click="sidebarOpen = false"
@@ -199,7 +199,7 @@
 
     <div :class="sidebarOpen ? 'lg:pl-64' : ''"
         class="flex-1 flex flex-col min-h-screen min-w-0 transition-[padding] duration-300 ease-in-out">
-        <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-slate-800 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
+        <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
             <div class="flex items-center gap-3 min-w-0">
                 <button @click="sidebarOpen = !sidebarOpen"
                     type="button"

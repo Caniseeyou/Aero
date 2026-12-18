@@ -80,7 +80,7 @@
     </div>
 
     <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
-        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none flex items-start justify-between gap-2">
             <div class="min-w-0">
                 <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Total Kontak</p>
                 <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">{{ $totalContacts }}</h3>
@@ -90,7 +90,7 @@
             </svg>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none flex items-start justify-between gap-2">
             <div class="min-w-0">
                 <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Total Grup</p>
                 <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1.5 tabular-nums">{{ $totalGroups }}</h3>
@@ -100,7 +100,7 @@
             </svg>
         </div>
 
-        <div class="col-span-2 md:col-span-1 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
+        <div class="col-span-2 md:col-span-1 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none flex items-start justify-between gap-2">
             <div class="min-w-0">
                 <p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">Nomor Valid</p>
                 <h3 class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1.5 tabular-nums">{{ $validWaCount }}</h3>
@@ -111,7 +111,7 @@
         </div>
     </div>
 
-    <div class="bg-white dark:bg-slate-900 rounded-xl border border-gray-200/80 dark:border-slate-800 p-4 sm:p-6 space-y-4 sm:space-y-5">
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none p-4 sm:p-6 space-y-4 sm:space-y-5">
         <form method="GET" action="{{ route('contacts.index') }}" class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="relative flex-1 max-w-md">
                 <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
